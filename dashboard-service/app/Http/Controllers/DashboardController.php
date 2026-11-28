@@ -9,10 +9,10 @@ use App\Services\AuthApi;
 
 class DashboardController extends Controller
 {
-       public function coordinator(StatsService $stats, ReportsApi $reports, AuthApi $auth)
+         public function coordinator(StatsService $stats, ReportsApi $reports, AuthApi $auth)
     {
         return view('dashboard.coordinator', [
-            'stats' => $stats->coordinator($reports->late(), $auth->stats()),
+            'stats' => $stats->coordinator($reports->late(), $auth->stats(), $auth->placements()),
         ]);
     }
 

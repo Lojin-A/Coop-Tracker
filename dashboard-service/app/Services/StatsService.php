@@ -4,19 +4,31 @@ namespace App\Services;
 
 class StatsService
 {
-     public function coordinator($lateLive = null, $placementsLive = null)
+         public function coordinator($lateLive = null, $placementsLive = null, $placementList = null)
     {
         $isLateLive       = $lateLive !== null;
         $isPlacementsLive = $placementsLive !== null;
+
+        // lookup table: placement id => student and company name
+        $names = [];
+
+        foreach ($placementList ?? [] as $placement) {
+            $names[$placement['id']] = [
+                'student' => $placement['student_name'],
+                'company' => $placement['company_name'],
+            ];
+        }
 
         // late reports
         if ($isLateLive) {
             $late = [];
 
             foreach ($lateLive as $row) {
+                $info = $names[$row['placement_id']] ?? null;
+
                 $late[] = [
-                    'student' => 'Placement #' . $row['placement_id'],
-                    'company' => '—',
+                    'student' => $info['student'] ?? ('Placement #' . $row['placement_id']),
+                    'company' => $info['company'] ?? '—',
                     'week'    => 'Week ' . $row['week_no'],
                     'days'    => round(Carbon::parse($row['submitted_at'])->diffInDays(now())) . ' days',
                 ];
@@ -68,7 +80,7 @@ class StatsService
             'kpis' => [
                 ['label' => 'Active students',     'value' => $activeStudents, 'note' => $isPlacementsLive ? 'live from auth service' : 'sample data', 'class' => 'text-accent'],
                 ['label' => 'Partner companies',   'value' => $companyCount,   'note' => $isPlacementsLive ? 'live from auth service' : 'sample data', 'class' => 'text-accent'],
-                ['label' => 'Avg hours completed', 'value' => '312',           'note' => 'of 640 required', 'class' => 'text-muted-2'],
+                ['label' => 'Avg hours completed', 'value' => '312',           'note' => 'waiting for attendance API', 'class' => 'text-muted-2'],
                 ['label' => 'Late reports',        'value' => $lateCount,      'note' => $isLateLive ? 'live from reports service' : 'sample data', 'class' => 'text-warn'],
             ],
             'companies'   => $companies,

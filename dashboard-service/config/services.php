@@ -45,5 +45,9 @@ return [
         'email'    => env('AUTH_SERVICE_EMAIL'),
         'password' => env('AUTH_SERVICE_PASSWORD'),
     ],
+        'telegram' => [
+        'token'   => env('TELEGRAM_BOT_TOKEN'),
+        'chat_id' => env('TELEGRAM_CHAT_ID'),
+    ],
 
 ];

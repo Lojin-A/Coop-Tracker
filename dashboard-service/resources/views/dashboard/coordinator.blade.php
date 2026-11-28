@@ -13,6 +13,13 @@
 @endsection
 
 @section('content')
+    @if (session('ok'))
+        <div class="alert alert-success py-2">{{ session('ok') }}</div>
+    @endif
+
+    @if (session('error'))
+        <div class="alert alert-danger py-2">{{ session('error') }}</div>
+    @endif
     <p class="mb-3 d-flex flex-wrap gap-3" style="font-size: 13px;">
         @foreach ($stats['services'] as $service)
             <span>
@@ -120,8 +127,24 @@
                                 <td>{{ $row['week'] }}</td>
                                 <td><span class="badge-late">{{ $row['days'] }}</span></td>
                                 <td>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary">Send reminder</button>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <form method="POST" action="{{ route('reminders.send') }}">
+                                            @csrf
+                                            <input type="hidden" name="student" value="{{ $row['student'] }}">
+                                            <input type="hidden" name="week" value="{{ $row['week'] }}">
+                                            <input type="hidden" name="days" value="{{ $row['days'] }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">Telegram</button>
+                                        </form>
+
+                                        <a class="btn btn-sm btn-outline-secondary"
+                                           target="_blank" rel="noopener"
+                                           href="https://wa.me/?text={{ urlencode('Coop Tracker reminder — ' . $row['student'] . ': ' . $row['week'] . ' is overdue by ' . $row['days'] . '. Please submit your weekly report.') }}">
+                                            WhatsApp
+                                        </a>
+                                    </div>
                                 </td>
+                               
                             </tr>
                         @empty
                             <tr>

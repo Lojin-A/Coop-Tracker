@@ -33,6 +33,28 @@ class AuthApi
 
         return null;
     }
+        public function placements()
+    {
+        $token = $this->token();
+
+        if (! $token) {
+            return null;
+        }
+
+        try {
+            $response = Http::timeout(3)
+                ->withToken($token)
+                ->get(config('services.auth.url') . '/api/placements');
+
+            if ($response->successful()) {
+                return $response->json('data', []);
+            }
+        } catch (\Exception $e) {
+            // the auth service is not running
+        }
+
+        return null;
+    }
 
     private function token()
     {

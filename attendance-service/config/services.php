@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // Jana's Auth & Placements service. Every protected route calls its
+    // GET /api/me to verify the bearer token and find out who's asking.
+    'auth_placements' => [
+        'url' => env('AUTH_SERVICE_URL', 'http://localhost:8001'),
+    ],
+
 ];

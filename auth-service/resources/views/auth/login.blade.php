@@ -9,6 +9,7 @@
 <form method="POST" action="{{ route('login') }}">
     {{-- CSRF token: required for every POST form in Laravel --}}
     @csrf
+    <input type="hidden" name="redirect" value="{{ request('redirect') }}">
 
     <div class="mb-3">
         <label for="email" class="form-label">{{ __('messages.email') }}</label>

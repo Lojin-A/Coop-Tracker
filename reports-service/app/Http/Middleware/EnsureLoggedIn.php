@@ -16,7 +16,7 @@ class EnsureLoggedIn
     public function handle(Request $request, Closure $next): Response
     {
         if (! session('user')) {
-            abort(401, 'Please log in first.');
+            return redirect()->guest('/login');
         }
         return $next($request);
     }

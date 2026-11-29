@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\App;
 use App\Http\Controllers\WeeklyReportController;
 use App\Http\Controllers\EvaluationController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\ConnectionException;
 
 
 Route::get('/', function () {
@@ -34,6 +37,63 @@ Route::get('/dev-login/{role}', function ($role) {
 Route::get('/dev-logout', function () {
     session()->forget('user');
     return redirect('/reports');
+});
+
+// ===== Login through Jana's auth-service (Phase 7) =====
+
+// 1) Send the user to Jana's login page, telling it where to come back
+Route::get('/login', function () {
+    $callback = url('/auth/callback');
+
+    return redirect()->away(
+        config('services.auth_service.url') . '/login?redirect=' . urlencode($callback)
+    );
+})->name('login');
+
+// 2) Jana sends the user back here with ?token=...
+Route::get('/auth/callback', function (Request $request) {
+    $token = $request->query('token');
+
+    if (! $token) {
+        return redirect('/login');
+    }
+
+    try {
+        $response = Http::withToken($token)
+            ->acceptJson()
+            ->timeout(5)
+            ->get(config('services.auth_service.url') . '/api/me');
+    } catch (ConnectionException $e) {
+        abort(503, 'Auth service is not running.');
+    }
+
+    if ($response->failed()) {
+        return redirect('/login');
+    }
+
+    // Works whether /api/me is wrapped in "data" or not
+    $me = $response->json('data') ?? $response->json();
+
+    $request->session()->regenerate();
+
+    session([
+        'token' => $token,
+        'user'  => [
+            'id'           => $me['id'],
+            'name'         => $me['name'],
+            'role'         => $me['role'],
+            'placement_id' => $me['placement_id'] ?? null,
+        ],
+    ]);
+
+    return redirect()->intended('/reports');
+});
+
+// 3) Logout
+Route::get('/logout', function (Request $request) {
+    $request->session()->flush();
+
+    return redirect('/login');
 });
 
 // All my pages go here (Phase 4)

@@ -5,19 +5,24 @@ namespace App\Http\Controllers;
 use App\Models\Attendance;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class AttendanceController extends Controller
 {
     // POST /api/check-in
+    // Checks in the logged-in student's own placement. placement_id comes
+    // from the verified token, never from user input.
     public function checkIn(Request $request)
     {
-        $data = $request->validate([
-            'placement_id' => 'required|integer',
-        ]);
+        $placementId = $request->attributes->get('auth_user')['placement_id'] ?? null;
+
+        if (! $placementId) {
+            return response()->json(['message' => 'No placement found for this account'], 422);
+        }
 
         $today = now()->toDateString();
 
-        $existing = Attendance::where('placement_id', $data['placement_id'])
+        $existing = Attendance::where('placement_id', $placementId)
             ->where('date', $today)
             ->first();
 
@@ -26,7 +31,7 @@ class AttendanceController extends Controller
         }
 
         $attendance = Attendance::create([
-            'placement_id' => $data['placement_id'],
+            'placement_id' => $placementId,
             'date' => $today,
             'check_in' => now()->format('H:i:s'),
             'status' => 'pending',
@@ -36,15 +41,19 @@ class AttendanceController extends Controller
     }
 
     // POST /api/check-out
+    // Checks out the logged-in student's own placement. placement_id comes
+    // from the verified token, never from user input.
     public function checkOut(Request $request)
     {
-        $data = $request->validate([
-            'placement_id' => 'required|integer',
-        ]);
+        $placementId = $request->attributes->get('auth_user')['placement_id'] ?? null;
+
+        if (! $placementId) {
+            return response()->json(['message' => 'No placement found for this account'], 422);
+        }
 
         $today = now()->toDateString();
 
-        $attendance = Attendance::where('placement_id', $data['placement_id'])
+        $attendance = Attendance::where('placement_id', $placementId)
             ->where('date', $today)
             ->first();
 
@@ -68,13 +77,18 @@ class AttendanceController extends Controller
     }
 
     // GET /api/attendance
+    // Returns the logged-in student's own attendance records. The
+    // placement_id comes from the verified token (set by VerifyAuthToken),
+    // never from user input, so a student can only ever see their own data.
     public function myAttendance(Request $request)
     {
-        $data = $request->validate([
-            'placement_id' => 'required|integer',
-        ]);
+        $placementId = $request->attributes->get('auth_user')['placement_id'] ?? null;
 
-        $records = Attendance::where('placement_id', $data['placement_id'])
+        if (! $placementId) {
+            return response()->json(['message' => 'No placement found for this account'], 422);
+        }
+
+        $records = Attendance::where('placement_id', $placementId)
             ->orderByDesc('date')
             ->get();
 
@@ -92,12 +106,24 @@ class AttendanceController extends Controller
     }
 
     // PUT /api/attendance/{id}
+    // Supervisor-only (enforced by the 'role' middleware on the route).
+    // Also confirms this supervisor actually owns the student's placement,
+    // by asking Jana's GET /api/placements/{id} with the same token — that
+    // endpoint already returns 403 on its own if this supervisor doesn't
+    // own the placement, so we just forward that result.
     public function updateStatus(Request $request, $id)
     {
         $attendance = Attendance::find($id);
 
         if (!$attendance) {
             return response()->json(['message' => 'Attendance record not found'], 404);
+        }
+
+        $placementCheck = Http::withToken($request->bearerToken())
+            ->get(config('services.auth_placements.url') . '/api/placements/' . $attendance->placement_id);
+
+        if ($placementCheck->failed()) {
+            return response()->json(['message' => 'Not your student'], 403);
         }
 
         $data = $request->validate([
@@ -134,8 +160,12 @@ class AttendanceController extends Controller
     }
 
     // Web page: supervisor's approval list.
-    // TEMPORARY: shows ALL records, not just "my students" — once Jana's
-    // auth/me endpoint exists, this should filter to this supervisor's placements.
+    // No real login exists for this page yet, so as a stand-in for testing,
+    // pasting a real supervisor token from Postman as ?token=... scopes the
+    // page to that supervisor's own students (via Jana's /api/me and
+    // /api/supervisors/{id}/placements). Without a token, it still shows
+    // everyone, same as before — this whole block goes away once a real
+    // login for this page exists.
     public function supervisorView(Request $request)
     {
         app()->setLocale(session('locale', 'en'));
@@ -145,21 +175,48 @@ class AttendanceController extends Controller
             $activeStatus = 'pending';
         }
 
-        $attendances = Attendance::where('status', $activeStatus)
+        $placementIds = null;
+        $token = $request->query('token');
+
+        if ($token) {
+            $me = Http::withToken($token)->get(config('services.auth_placements.url') . '/api/me');
+
+            if ($me->failed() || $me->json('role') !== 'supervisor') {
+                abort(403, 'Invalid supervisor token');
+            }
+
+            $placements = Http::withToken($token)
+                ->get(config('services.auth_placements.url') . '/api/supervisors/' . $me->json('id') . '/placements');
+
+            $body = $placements->json();
+            $placementIds = collect($body['data'] ?? $body)->pluck('id');
+        }
+
+        $baseQuery = fn () => $placementIds === null
+            ? Attendance::query()
+            : Attendance::whereIn('placement_id', $placementIds);
+
+        $attendances = $baseQuery()
+            ->where('status', $activeStatus)
             ->orderByDesc('date')
             ->get();
 
         return view('attendance.supervisor', [
-            'pendingCount' => Attendance::where('status', 'pending')->count(),
-            'approvedCount' => Attendance::where('status', 'approved')->count(),
-            'absentCount' => Attendance::where('status', 'absent')->count(),
+            'pendingCount' => $baseQuery()->where('status', 'pending')->count(),
+            'approvedCount' => $baseQuery()->where('status', 'approved')->count(),
+            'absentCount' => $baseQuery()->where('status', 'absent')->count(),
             'attendances' => $attendances,
             'activeStatus' => $activeStatus,
             'editId' => $request->query('edit'),
+            'token' => $token,
         ]);
     }
 
     // Web form: supervisor approves, marks absent, or edits a previous decision.
+    // Redirects explicitly back to the supervisor page, carrying the
+    // "token" field forward if one was passed in on the form, so the page
+    // stays scoped to that supervisor instead of falling back to showing
+    // everyone.
     public function webUpdateStatus(Request $request, $id)
     {
         $attendance = Attendance::findOrFail($id);
@@ -171,7 +228,12 @@ class AttendanceController extends Controller
         $attendance->status = $data['status'];
         $attendance->save();
 
-        return redirect()->back();
+        $query = ['status' => $request->query('status', 'pending')];
+        if ($request->filled('token')) {
+            $query['token'] = $request->input('token');
+        }
+
+        return redirect('/attendance/supervisor?' . http_build_query($query));
     }
 
     // Web form: student submits or edits an excuse for an absent day, with an
@@ -229,6 +291,24 @@ class AttendanceController extends Controller
             'placementId' => $placementId,
             'editExcuseId' => $request->query('edit_excuse'),
         ]);
+    }
+
+    // GET /api/stats/hours
+    // Batch endpoint for the coordinator dashboard (requested by Shahad):
+    // approved hours for every placement in one call, instead of one
+    // request per student.
+    public function hoursSummary()
+    {
+        $summary = Attendance::selectRaw('placement_id, SUM(hours) as approved_hours')
+            ->where('status', 'approved')
+            ->groupBy('placement_id')
+            ->get()
+            ->map(fn ($row) => [
+                'placement_id' => (int) $row->placement_id,
+                'approved_hours' => (float) $row->approved_hours,
+            ]);
+
+        return response()->json($summary, 200);
     }
 
     // GET /api/stats/attendance

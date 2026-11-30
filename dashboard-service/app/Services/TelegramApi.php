@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class TelegramApi
 {
@@ -22,8 +23,9 @@ class TelegramApi
                 ]);
 
             return $response->successful();
-        } catch (\Exception $e) {
-            return false;
-        }
+            } catch (\Exception $e) {
+        Log::warning('telegram send failed: ' . $e->getMessage());
+        return false;
+    }
     }
 }

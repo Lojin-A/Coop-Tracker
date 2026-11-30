@@ -127,8 +127,7 @@
                                 <td>{{ $row['week'] }}</td>
                                 <td><span class="badge-late">{{ $row['days'] }}</span></td>
                                 <td>
-                                <td>
-                                    <div class="d-flex gap-1">
+                                <div class="d-flex gap-1">
                                         <form method="POST" action="{{ route('reminders.send') }}">
                                             @csrf
                                             <input type="hidden" name="student" value="{{ $row['student'] }}">

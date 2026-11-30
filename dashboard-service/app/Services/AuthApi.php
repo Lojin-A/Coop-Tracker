@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;     
 
 class AuthApi
 {
@@ -16,24 +17,21 @@ class AuthApi
         }
 
         try {
-            $response = Http::timeout(3)
+            $response = Http::timeout(30)
                 ->withToken($token)
                 ->get(config('services.auth.url') . '/api/stats/placements');
 
             if ($response->successful()) {
                 return $response->json();
             }
-
-            if ($response->status() === 401) {
-                Cache::forget('auth_api_token');
-            }
-        } catch (\Exception $e) {
-            // the auth service is not running
+                } catch (\Exception $e) {
+            Log::warning('auth service unreachable: ' . $e->getMessage());
         }
 
         return null;
     }
-        public function placements()
+
+    public function placements()
     {
         $token = $this->token();
 
@@ -42,15 +40,15 @@ class AuthApi
         }
 
         try {
-            $response = Http::timeout(3)
+            $response = Http::timeout(30)
                 ->withToken($token)
                 ->get(config('services.auth.url') . '/api/placements');
 
             if ($response->successful()) {
                 return $response->json('data', []);
             }
-        } catch (\Exception $e) {
-            // the auth service is not running
+               } catch (\Exception $e) {
+            Log::warning('auth service unreachable: ' . $e->getMessage());
         }
 
         return null;
@@ -58,6 +56,12 @@ class AuthApi
 
     public function token()
     {
+        // 1. the token of the user who signed in through the auth service
+        if (session('token')) {
+            return session('token');
+        }
+
+        // 2. fallback: a service account, for requests with no signed-in user
         $token = Cache::get('auth_api_token');
 
         if ($token) {
@@ -65,7 +69,7 @@ class AuthApi
         }
 
         try {
-            $response = Http::timeout(3)
+            $response = Http::timeout(30)
                 ->post(config('services.auth.url') . '/api/login', [
                     'email'    => config('services.auth.email'),
                     'password' => config('services.auth.password'),
@@ -77,8 +81,8 @@ class AuthApi
 
                 return $token;
             }
-        } catch (\Exception $e) {
-            // login failed
+               } catch (\Exception $e) {
+            Log::warning('auth service login failed: ' . $e->getMessage());
         }
 
         return null;

@@ -1,8 +1,8 @@
 <?php
 
 namespace App\Services;
-
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class ReportsApi
 {
@@ -15,9 +15,8 @@ class ReportsApi
             if ($response->successful()) {
                 return $response->json('data', []);
             }
-        } catch (\Exception $e) {
-            // the reports service is not running
-        }
+               } catch (\Exception $e) {
+              Log::warning('reports service unreachable: ' . $e->getMessage());        }
 
         return null;
     }

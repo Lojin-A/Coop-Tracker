@@ -6,11 +6,35 @@ use Illuminate\Support\Facades\Http;
 
 class AttendanceApi
 {
+    private $auth;
+
+    public function __construct(AuthApi $auth)
+    {
+        $this->auth = $auth;
+    }
+
     public function stats()
     {
+        return $this->get('/api/stats/attendance');
+    }
+
+    public function hours()
+    {
+        return $this->get('/api/stats/hours');
+    }
+
+    private function get($path)
+    {
+        $token = $this->auth->token();
+
+        if (! $token) {
+            return null;
+        }
+
         try {
-            $response = Http::timeout(3)
-                ->get(config('services.attendance.url') . '/api/stats/attendance');
+            $response = Http::timeout(30)
+                ->withToken($token)
+                ->get(config('services.attendance.url') . $path);
 
             if ($response->successful()) {
                 return $response->json();

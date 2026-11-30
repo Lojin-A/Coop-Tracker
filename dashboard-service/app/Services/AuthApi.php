@@ -56,7 +56,7 @@ class AuthApi
         return null;
     }
 
-    private function token()
+    public function token()
     {
         $token = Cache::get('auth_api_token');
 

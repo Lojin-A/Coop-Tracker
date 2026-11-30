@@ -4,10 +4,11 @@ namespace App\Services;
 
 class StatsService
 {
-         public function coordinator($lateLive = null, $placementsLive = null, $placementList = null)
+            public function coordinator($lateLive = null, $placementsLive = null, $placementList = null, $hoursLive = null)
     {
         $isLateLive       = $lateLive !== null;
         $isPlacementsLive = $placementsLive !== null;
+        $isHoursLive      = $hoursLive !== null;
 
         // lookup table: placement id => student and company name
         $names = [];
@@ -72,15 +73,29 @@ class StatsService
             ], 13);
         }
 
+        // average approved hours
+        if ($isHoursLive) {
+            $total = 0;
+
+            foreach ($hoursLive as $row) {
+                $total += $row['approved_hours'];
+            }
+
+            $avgHours = count($hoursLive) > 0 ? round($total / count($hoursLive)) : 0;
+        } else {
+            $avgHours = 312;
+        }
+
         return [
             'services' => [
                 ['name' => 'Auth & Placements', 'live' => $isPlacementsLive],
+                ['name' => 'Attendance',        'live' => $isHoursLive],
                 ['name' => 'Reports',           'live' => $isLateLive],
             ],
             'kpis' => [
                 ['label' => 'Active students',     'value' => $activeStudents, 'note' => $isPlacementsLive ? 'live from auth service' : 'sample data', 'class' => 'text-accent'],
                 ['label' => 'Partner companies',   'value' => $companyCount,   'note' => $isPlacementsLive ? 'live from auth service' : 'sample data', 'class' => 'text-accent'],
-                ['label' => 'Avg hours completed', 'value' => '312',           'note' => 'waiting for attendance API', 'class' => 'text-muted-2'],
+                ['label' => 'Avg hours completed', 'value' => $avgHours,       'note' => $isHoursLive ? 'of 640 · live from attendance' : 'of 640 required', 'class' => 'text-muted-2'],
                 ['label' => 'Late reports',        'value' => $lateCount,      'note' => $isLateLive ? 'live from reports service' : 'sample data', 'class' => 'text-warn'],
             ],
             'companies'   => $companies,

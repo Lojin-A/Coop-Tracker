@@ -42,9 +42,9 @@
 
     <div class="col-md-6 mb-3">
         <label for="end_date" class="form-label">{{ __('messages.end_date') }}</label>
-        <input id="end_date" name="end_date" type="date" value="{{ old('end_date', $placement->end_date ?? '') }}"
-               class="form-control @error('end_date') is-invalid @enderror" required>
-        @error('end_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        {{-- Read-only: calculated automatically from start date + required weeks (the server recalculates it on save) --}}
+        <input id="end_date" type="date" value="{{ $placement->end_date ?? '' }}"
+               class="form-control bg-light" readonly tabindex="-1">
     </div>
 </div>
 
@@ -66,3 +66,27 @@
         @error('status') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 </div>
+
+<script>
+    // Show the end date as soon as the start date or the number of weeks changes
+    (function () {
+        const start = document.getElementById('start_date');
+        const weeks = document.getElementById('required_weeks');
+        const end   = document.getElementById('end_date');
+
+        function updateEndDate() {
+            const w = parseInt(weeks.value, 10);
+            if (!start.value || !w || w < 1) { end.value = ''; return; }
+
+            const d = new Date(start.value + 'T00:00:00');
+            d.setDate(d.getDate() + w * 7);
+
+            const pad = n => String(n).padStart(2, '0');
+            end.value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+        }
+
+        start.addEventListener('input', updateEndDate);
+        weeks.addEventListener('input', updateEndDate);
+        updateEndDate();
+    })();
+</script>

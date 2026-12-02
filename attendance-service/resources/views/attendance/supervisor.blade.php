@@ -9,16 +9,22 @@
     <li class="nav-item"><a class="nav-link" href="#">{{ __('attendance.sidebar_evaluations') }}</a></li>
 @endsection
 
+@php
+    // Carried on every link/form on this page so a scoped supervisor view
+    // (?token=...) stays scoped instead of falling back to "show everyone".
+    $tokenParam = $token ? '&token=' . urlencode($token) : '';
+@endphp
+
 @section('content')
     <ul class="nav nav-tabs mb-3">
         <li class="nav-item">
-            <a class="nav-link {{ $activeStatus === 'pending' ? 'active' : '' }}" href="/attendance/supervisor?status=pending">{{ __('attendance.tab_pending') }} · {{ $pendingCount ?? 0 }}</a>
+            <a class="nav-link {{ $activeStatus === 'pending' ? 'active' : '' }}" href="/attendance/supervisor?status=pending{{ $tokenParam }}">{{ __('attendance.tab_pending') }} · {{ $pendingCount ?? 0 }}</a>
         </li>
         <li class="nav-item">
-            <a class="nav-link {{ $activeStatus === 'approved' ? 'active' : '' }}" href="/attendance/supervisor?status=approved">{{ __('attendance.tab_approved') }} · {{ $approvedCount ?? 0 }}</a>
+            <a class="nav-link {{ $activeStatus === 'approved' ? 'active' : '' }}" href="/attendance/supervisor?status=approved{{ $tokenParam }}">{{ __('attendance.tab_approved') }} · {{ $approvedCount ?? 0 }}</a>
         </li>
         <li class="nav-item">
-            <a class="nav-link {{ $activeStatus === 'absent' ? 'active' : '' }}" href="/attendance/supervisor?status=absent">{{ __('attendance.tab_absent') }} · {{ $absentCount ?? 0 }}</a>
+            <a class="nav-link {{ $activeStatus === 'absent' ? 'active' : '' }}" href="/attendance/supervisor?status=absent{{ $tokenParam }}">{{ __('attendance.tab_absent') }} · {{ $absentCount ?? 0 }}</a>
         </li>
     </ul>
 
@@ -59,30 +65,34 @@
                                     <form action="/attendance/{{ $attendance->id }}/status?status={{ $activeStatus }}" method="POST" class="d-inline">
                                         @csrf
                                         <input type="hidden" name="status" value="approved">
+                                        @if($token)<input type="hidden" name="token" value="{{ $token }}">@endif
                                         <button type="submit" class="btn btn-sm btn-primary">{{ __('attendance.btn_approve') }}</button>
                                     </form>
                                     <form action="/attendance/{{ $attendance->id }}/status?status={{ $activeStatus }}" method="POST" class="d-inline">
                                         @csrf
                                         <input type="hidden" name="status" value="absent">
+                                        @if($token)<input type="hidden" name="token" value="{{ $token }}">@endif
                                         <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('attendance.btn_mark_absent') }}</button>
                                     </form>
                                 @elseif((int) $editId === $attendance->id)
                                     <form action="/attendance/{{ $attendance->id }}/status?status={{ $activeStatus }}" method="POST" class="d-inline">
                                         @csrf
                                         <input type="hidden" name="status" value="approved">
+                                        @if($token)<input type="hidden" name="token" value="{{ $token }}">@endif
                                         <button type="submit" class="btn btn-sm btn-primary">{{ __('attendance.btn_approve') }}</button>
                                     </form>
                                     <form action="/attendance/{{ $attendance->id }}/status?status={{ $activeStatus }}" method="POST" class="d-inline">
                                         @csrf
                                         <input type="hidden" name="status" value="absent">
+                                        @if($token)<input type="hidden" name="token" value="{{ $token }}">@endif
                                         <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('attendance.btn_mark_absent') }}</button>
                                     </form>
-                                    <a href="/attendance/supervisor?status={{ $activeStatus }}" class="btn btn-sm btn-link">{{ __('attendance.btn_cancel') }}</a>
+                                    <a href="/attendance/supervisor?status={{ $activeStatus }}{{ $tokenParam }}" class="btn btn-sm btn-link">{{ __('attendance.btn_cancel') }}</a>
                                 @else
                                     <span class="badge {{ $attendance->status === 'approved' ? 'text-bg-success' : 'text-bg-danger' }}">
                                         {{ __('attendance.status_' . $attendance->status) }}
                                     </span>
-                                    <a href="/attendance/supervisor?status={{ $activeStatus }}&edit={{ $attendance->id }}" class="btn btn-sm btn-link">{{ __('attendance.btn_edit') }}</a>
+                                    <a href="/attendance/supervisor?status={{ $activeStatus }}&edit={{ $attendance->id }}{{ $tokenParam }}" class="btn btn-sm btn-link">{{ __('attendance.btn_edit') }}</a>
                                 @endif
 
                                 @if($attendance->status === 'absent' && $attendance->excuse)

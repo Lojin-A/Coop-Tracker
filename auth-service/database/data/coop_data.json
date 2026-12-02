@@ -1,0 +1,741 @@
+{
+  "_note": "Shared Coop Tracker seed data. Default password for every account: password",
+  "companies": [
+    {
+      "id": 1,
+      "name": "Saudi Aramco - YASREF",
+      "city": "Yanbu",
+      "email": "coop@aramco.com",
+      "phone": "0143901011",
+      "field": "Petroleum Refining",
+      "seats": 6
+    },
+    {
+      "id": 2,
+      "name": "SABIC - YANSAB",
+      "city": "Yanbu",
+      "email": "coop@sabic.com",
+      "phone": "0143902022",
+      "field": "Petrochemicals",
+      "seats": 6
+    },
+    {
+      "id": 3,
+      "name": "Marafiq",
+      "city": "Yanbu",
+      "email": "coop@marafiq.com.sa",
+      "phone": "0143903033",
+      "field": "Utilities",
+      "seats": 5
+    },
+    {
+      "id": 4,
+      "name": "SAMREF",
+      "city": "Yanbu",
+      "email": "coop@samref.com.sa",
+      "phone": "0143904044",
+      "field": "Petroleum Refining",
+      "seats": 5
+    },
+    {
+      "id": 5,
+      "name": "Royal Commission Yanbu",
+      "city": "Yanbu",
+      "email": "coop@rcy.gov.sa",
+      "phone": "0143905055",
+      "field": "Government",
+      "seats": 8
+    },
+    {
+      "id": 6,
+      "name": "Luberef",
+      "city": "Yanbu",
+      "email": "coop@luberef.com",
+      "phone": "0143906066",
+      "field": "Lubricants",
+      "seats": 5
+    },
+    {
+      "id": 7,
+      "name": "stc",
+      "city": "Jeddah",
+      "email": "coop@stc.com.sa",
+      "phone": "0143907077",
+      "field": "Telecommunications",
+      "seats": 6
+    },
+    {
+      "id": 8,
+      "name": "Elm",
+      "city": "Riyadh",
+      "email": "coop@elm.sa",
+      "phone": "0143908088",
+      "field": "Information Technology",
+      "seats": 6
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "name": "Dr. Hind Alomari",
+      "email": "hind@gmail.com",
+      "role": "coordinator",
+      "company_id": null,
+      "student_number": null,
+      "phone": "0501000001"
+    },
+    {
+      "id": 2,
+      "name": "Ms. Samar Alharbi",
+      "email": "samar@gmail.com",
+      "role": "coordinator",
+      "company_id": null,
+      "student_number": null,
+      "phone": "0501000002"
+    },
+    {
+      "id": 3,
+      "name": "Eng. Ahmed Alharbi",
+      "email": "ahmed@gmail.com",
+      "role": "supervisor",
+      "company_id": 1,
+      "student_number": null,
+      "phone": "0552000001"
+    },
+    {
+      "id": 4,
+      "name": "Eng. Abdullah Aljohani",
+      "email": "abdullah@gmail.com",
+      "role": "supervisor",
+      "company_id": 2,
+      "student_number": null,
+      "phone": "0552000002"
+    },
+    {
+      "id": 5,
+      "name": "Ms. Noura Alqurashi",
+      "email": "noura@gmail.com",
+      "role": "supervisor",
+      "company_id": 3,
+      "student_number": null,
+      "phone": "0552000003"
+    },
+    {
+      "id": 6,
+      "name": "Eng. Fahad Alsubhi",
+      "email": "fahad@gmail.com",
+      "role": "supervisor",
+      "company_id": 4,
+      "student_number": null,
+      "phone": "0552000004"
+    },
+    {
+      "id": 7,
+      "name": "Ms. Mona Alrefai",
+      "email": "mona@gmail.com",
+      "role": "supervisor",
+      "company_id": 5,
+      "student_number": null,
+      "phone": "0552000005"
+    },
+    {
+      "id": 8,
+      "name": "Eng. Sultan Almutairi",
+      "email": "sultan@gmail.com",
+      "role": "supervisor",
+      "company_id": 6,
+      "student_number": null,
+      "phone": "0552000006"
+    },
+    {
+      "id": 9,
+      "name": "Ms. Amal Alghamdi",
+      "email": "amal@gmail.com",
+      "role": "supervisor",
+      "company_id": 7,
+      "student_number": null,
+      "phone": "0552000007"
+    },
+    {
+      "id": 10,
+      "name": "Eng. Majed Alanazi",
+      "email": "majed@gmail.com",
+      "role": "supervisor",
+      "company_id": 8,
+      "student_number": null,
+      "phone": "0552000008"
+    },
+    {
+      "id": 11,
+      "name": "Jana Alotaibi",
+      "email": "jana@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500600",
+      "phone": "0553000001"
+    },
+    {
+      "id": 12,
+      "name": "Nouf Alharbi",
+      "email": "nouf@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500607",
+      "phone": "0553000002"
+    },
+    {
+      "id": 13,
+      "name": "Lama Aljohani",
+      "email": "lama@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500614",
+      "phone": "0553000003"
+    },
+    {
+      "id": 14,
+      "name": "Shahad Alqahtani",
+      "email": "shahad@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500621",
+      "phone": "0553000004"
+    },
+    {
+      "id": 15,
+      "name": "Sarah Alzahrani",
+      "email": "sarah@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500628",
+      "phone": "0553000005"
+    },
+    {
+      "id": 16,
+      "name": "Haya Alshammari",
+      "email": "haya@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500635",
+      "phone": "0553000006"
+    },
+    {
+      "id": 17,
+      "name": "Arwa Almutairi",
+      "email": "arwa@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500642",
+      "phone": "0553000007"
+    },
+    {
+      "id": 18,
+      "name": "Joud Alghamdi",
+      "email": "joud@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500649",
+      "phone": "0553000008"
+    },
+    {
+      "id": 19,
+      "name": "Rahaf Alsubaie",
+      "email": "rahaf@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500656",
+      "phone": "0553000009"
+    },
+    {
+      "id": 20,
+      "name": "Ghala Alanazi",
+      "email": "ghala@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500663",
+      "phone": "0553000010"
+    },
+    {
+      "id": 21,
+      "name": "Dana Aldosari",
+      "email": "dana@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500670",
+      "phone": "0553000011"
+    },
+    {
+      "id": 22,
+      "name": "Layan Alshehri",
+      "email": "layan@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500677",
+      "phone": "0553000012"
+    },
+    {
+      "id": 23,
+      "name": "Waad Alrashidi",
+      "email": "waad@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500684",
+      "phone": "0553000013"
+    },
+    {
+      "id": 24,
+      "name": "Munira Albalawi",
+      "email": "munira@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500691",
+      "phone": "0553000014"
+    },
+    {
+      "id": 25,
+      "name": "Aseel Almalki",
+      "email": "aseel@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500698",
+      "phone": "0553000015"
+    },
+    {
+      "id": 26,
+      "name": "Raghad Alhazmi",
+      "email": "raghad@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500705",
+      "phone": "0553000016"
+    },
+    {
+      "id": 27,
+      "name": "Renad Alahmadi",
+      "email": "renad@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500712",
+      "phone": "0553000017"
+    },
+    {
+      "id": 28,
+      "name": "Bashayer Alsubhi",
+      "email": "bashayer@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500719",
+      "phone": "0553000018"
+    },
+    {
+      "id": 29,
+      "name": "Malak Alruhaili",
+      "email": "malak@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500726",
+      "phone": "0553000019"
+    },
+    {
+      "id": 30,
+      "name": "Ohoud Aljabri",
+      "email": "ohoud@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500733",
+      "phone": "0553000020"
+    },
+    {
+      "id": 31,
+      "name": "Tala Alsulami",
+      "email": "tala@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500740",
+      "phone": "0553000021"
+    },
+    {
+      "id": 32,
+      "name": "Najla Alraddadi",
+      "email": "najla@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500747",
+      "phone": "0553000022"
+    },
+    {
+      "id": 33,
+      "name": "Mayar Alomari",
+      "email": "mayar@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500754",
+      "phone": "0553000023"
+    },
+    {
+      "id": 34,
+      "name": "Shouq Alharthi",
+      "email": "shouq@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500761",
+      "phone": "0553000024"
+    },
+    {
+      "id": 35,
+      "name": "Hatoon Almohammadi",
+      "email": "hatoon@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500768",
+      "phone": "0553000025"
+    },
+    {
+      "id": 36,
+      "name": "Rana Alkhalidi",
+      "email": "rana@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500775",
+      "phone": "0553000026"
+    },
+    {
+      "id": 37,
+      "name": "Fatimah Alyami",
+      "email": "fatimah@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500782",
+      "phone": "0553000027"
+    },
+    {
+      "id": 38,
+      "name": "Maha Althubaiti",
+      "email": "maha@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500789",
+      "phone": "0553000028"
+    },
+    {
+      "id": 39,
+      "name": "Jumana Alfaifi",
+      "email": "jumana@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500796",
+      "phone": "0553000029"
+    },
+    {
+      "id": 40,
+      "name": "Dalal Almarwani",
+      "email": "dalal@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500803",
+      "phone": "0553000030"
+    }
+  ],
+  "placements": [
+    {
+      "id": 1,
+      "student_id": 11,
+      "company_id": 1,
+      "supervisor_id": 3,
+      "start_date": "2026-11-01",
+      "end_date": "2026-12-27",
+      "required_weeks": 8,
+      "status": "active"
+    },
+    {
+      "id": 2,
+      "student_id": 12,
+      "company_id": 2,
+      "supervisor_id": 4,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-10",
+      "required_weeks": 10,
+      "status": "active"
+    },
+    {
+      "id": 3,
+      "student_id": 13,
+      "company_id": 3,
+      "supervisor_id": 5,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-24",
+      "required_weeks": 12,
+      "status": "active"
+    },
+    {
+      "id": 4,
+      "student_id": 14,
+      "company_id": 4,
+      "supervisor_id": 6,
+      "start_date": "2026-11-01",
+      "end_date": "2026-12-27",
+      "required_weeks": 8,
+      "status": "active"
+    },
+    {
+      "id": 5,
+      "student_id": 15,
+      "company_id": 5,
+      "supervisor_id": 7,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-10",
+      "required_weeks": 10,
+      "status": "active"
+    },
+    {
+      "id": 6,
+      "student_id": 16,
+      "company_id": 6,
+      "supervisor_id": 8,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-24",
+      "required_weeks": 12,
+      "status": "active"
+    },
+    {
+      "id": 7,
+      "student_id": 17,
+      "company_id": 7,
+      "supervisor_id": 9,
+      "start_date": "2026-11-01",
+      "end_date": "2026-12-27",
+      "required_weeks": 8,
+      "status": "active"
+    },
+    {
+      "id": 8,
+      "student_id": 18,
+      "company_id": 8,
+      "supervisor_id": 10,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-10",
+      "required_weeks": 10,
+      "status": "active"
+    },
+    {
+      "id": 9,
+      "student_id": 19,
+      "company_id": 1,
+      "supervisor_id": 3,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-24",
+      "required_weeks": 12,
+      "status": "active"
+    },
+    {
+      "id": 10,
+      "student_id": 20,
+      "company_id": 2,
+      "supervisor_id": 4,
+      "start_date": "2026-11-01",
+      "end_date": "2026-12-27",
+      "required_weeks": 8,
+      "status": "active"
+    },
+    {
+      "id": 11,
+      "student_id": 21,
+      "company_id": 3,
+      "supervisor_id": 5,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-10",
+      "required_weeks": 10,
+      "status": "active"
+    },
+    {
+      "id": 12,
+      "student_id": 22,
+      "company_id": 4,
+      "supervisor_id": 6,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-24",
+      "required_weeks": 12,
+      "status": "active"
+    },
+    {
+      "id": 13,
+      "student_id": 23,
+      "company_id": 5,
+      "supervisor_id": 7,
+      "start_date": "2026-11-01",
+      "end_date": "2026-12-27",
+      "required_weeks": 8,
+      "status": "active"
+    },
+    {
+      "id": 14,
+      "student_id": 24,
+      "company_id": 6,
+      "supervisor_id": 8,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-10",
+      "required_weeks": 10,
+      "status": "active"
+    },
+    {
+      "id": 15,
+      "student_id": 25,
+      "company_id": 7,
+      "supervisor_id": 9,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-24",
+      "required_weeks": 12,
+      "status": "active"
+    },
+    {
+      "id": 16,
+      "student_id": 26,
+      "company_id": 8,
+      "supervisor_id": 10,
+      "start_date": "2026-11-01",
+      "end_date": "2026-12-27",
+      "required_weeks": 8,
+      "status": "active"
+    },
+    {
+      "id": 17,
+      "student_id": 27,
+      "company_id": 1,
+      "supervisor_id": 3,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-10",
+      "required_weeks": 10,
+      "status": "active"
+    },
+    {
+      "id": 18,
+      "student_id": 28,
+      "company_id": 2,
+      "supervisor_id": 4,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-24",
+      "required_weeks": 12,
+      "status": "active"
+    },
+    {
+      "id": 19,
+      "student_id": 29,
+      "company_id": 3,
+      "supervisor_id": 5,
+      "start_date": "2026-11-01",
+      "end_date": "2026-12-27",
+      "required_weeks": 8,
+      "status": "active"
+    },
+    {
+      "id": 20,
+      "student_id": 30,
+      "company_id": 4,
+      "supervisor_id": 6,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-10",
+      "required_weeks": 10,
+      "status": "active"
+    },
+    {
+      "id": 21,
+      "student_id": 31,
+      "company_id": 5,
+      "supervisor_id": 7,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-24",
+      "required_weeks": 12,
+      "status": "active"
+    },
+    {
+      "id": 22,
+      "student_id": 32,
+      "company_id": 6,
+      "supervisor_id": 8,
+      "start_date": "2026-11-01",
+      "end_date": "2026-12-27",
+      "required_weeks": 8,
+      "status": "active"
+    },
+    {
+      "id": 23,
+      "student_id": 33,
+      "company_id": 7,
+      "supervisor_id": 9,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-10",
+      "required_weeks": 10,
+      "status": "active"
+    },
+    {
+      "id": 24,
+      "student_id": 34,
+      "company_id": 8,
+      "supervisor_id": 10,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-24",
+      "required_weeks": 12,
+      "status": "active"
+    },
+    {
+      "id": 25,
+      "student_id": 35,
+      "company_id": 1,
+      "supervisor_id": 3,
+      "start_date": "2026-09-06",
+      "end_date": "2026-11-01",
+      "required_weeks": 8,
+      "status": "cancelled"
+    },
+    {
+      "id": 26,
+      "student_id": 36,
+      "company_id": 2,
+      "supervisor_id": 4,
+      "start_date": "2026-09-06",
+      "end_date": "2026-11-15",
+      "required_weeks": 10,
+      "status": "cancelled"
+    },
+    {
+      "id": 27,
+      "student_id": 37,
+      "company_id": 3,
+      "supervisor_id": 5,
+      "start_date": "2026-09-06",
+      "end_date": "2026-11-29",
+      "required_weeks": 12,
+      "status": "cancelled"
+    },
+    {
+      "id": 28,
+      "student_id": 38,
+      "company_id": 4,
+      "supervisor_id": 6,
+      "start_date": "2026-06-07",
+      "end_date": "2026-08-02",
+      "required_weeks": 8,
+      "status": "completed"
+    },
+    {
+      "id": 29,
+      "student_id": 39,
+      "company_id": 5,
+      "supervisor_id": 7,
+      "start_date": "2026-06-07",
+      "end_date": "2026-08-02",
+      "required_weeks": 8,
+      "status": "completed"
+    },
+    {
+      "id": 30,
+      "student_id": 40,
+      "company_id": 6,
+      "supervisor_id": 8,
+      "start_date": "2026-06-07",
+      "end_date": "2026-08-02",
+      "required_weeks": 8,
+      "status": "completed"
+    }
+  ]
+}

@@ -3,24 +3,49 @@
 namespace App\Http\Controllers;
 
 use App\Models\WeeklyReport;
+use App\Services\AuthServiceClient;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class WeeklyReportController extends Controller
 {
     /**
+     * Placement IDs the current user is allowed to see.
+     * student = her own, supervisor = his (from auth-service), coordinator = all (from auth-service)
+     */
+    private function allowedPlacementIds(AuthServiceClient $auth): array
+    {
+        if (session('user.role') === 'student') {
+            return [(int) session('user.placement_id')];
+        }
+
+        return $auth->placementIds();
+    }
+
+    /**
+     * Stop with 403 if this placement is not one of the user's placements.
+     * The coordinator can see everything.
+     */
+    private function checkAccess(int $placementId, AuthServiceClient $auth): void
+    {
+        if (session('user.role') === 'coordinator') {
+            return;
+        }
+
+        if (! in_array($placementId, $this->allowedPlacementIds($auth))) {
+            abort(403);
+        }
+    }
+
+    /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(AuthServiceClient $auth)
     {
-        $role = session('user.role');
-
-        if ($role === 'student') {
-            $reports = WeeklyReport::where('placement_id', session('user.placement_id'));
-        } elseif ($role === 'supervisor') {
-            $reports = WeeklyReport::whereIn('placement_id', [1, 2, 3, 4, 5, 6]); // temporary until Phase 7
-        } else {
+        if (session('user.role') === 'coordinator') {
             $reports = WeeklyReport::query(); // coordinator sees all
+        } else {
+            $reports = WeeklyReport::whereIn('placement_id', $this->allowedPlacementIds($auth));
         }
 
         $reports = $reports->orderBy('week_no', 'desc')->paginate(10);
@@ -48,13 +73,13 @@ class WeeklyReportController extends Controller
 
         $data = $request->validate([
             'week_no'    => ['required', 'integer', 'min:1',
-                            Rule::unique('weekly_reports')->where('placement_id', $placementId)], 
+                            Rule::unique('weekly_reports')->where('placement_id', $placementId)],
             'content'    => 'required|string',
-            'attachment' => 'nullable|file|mimes:pdf|max:5120', 
+            'attachment' => 'nullable|file|mimes:pdf|max:5120',
         ]);
 
         if ($request->file('attachment')) {
-            $data['file_path'] = $request->file('attachment')->store('reports', 'public'); 
+            $data['file_path'] = $request->file('attachment')->store('reports', 'public');
         }
 
         $data['placement_id'] = $placementId;
@@ -67,14 +92,10 @@ class WeeklyReportController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show($id)
+    public function show(AuthServiceClient $auth, $id)
     {
         $report = WeeklyReport::findOrFail($id);
-
-        if (session('user.role') === 'student'
-            && $report->placement_id !== session('user.placement_id')) {
-            abort(403);
-        }
+        $this->checkAccess($report->placement_id, $auth);
 
         return view('reports.show', ['report' => $report, 'page' => 'reports']);
     }
@@ -90,7 +111,7 @@ class WeeklyReportController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, AuthServiceClient $auth, $id)
     {
         if (session('user.role') !== 'supervisor') {
             abort(403, 'Only supervisors can give feedback.');
@@ -102,6 +123,8 @@ class WeeklyReportController extends Controller
         ]);
 
         $report = WeeklyReport::findOrFail($id);
+        $this->checkAccess($report->placement_id, $auth); // only his own students
+
         $report->feedback = $request->input('feedback');
         $report->status   = $request->input('decision'); // reviewed or changes_requested
         $report->save();

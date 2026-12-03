@@ -54,40 +54,31 @@ Route::get('/login', function () {
 Route::get('/auth/callback', function (Request $request) {
     $token = $request->query('token');
 
-    if (! $token) {
-        return redirect('/login');
-    }
+        if (! $token) {
+            return redirect('/login');
+        }
 
-    try {
-        $response = Http::withToken($token)
-            ->acceptJson()
-            ->timeout(5)
-            ->get(config('services.auth_service.url') . '/api/me');
-    } catch (ConnectionException $e) {
-        abort(503, 'Auth service is not running.');
-    }
+        // Ask Jana's auth-service who this token belongs to (GET /api/me)
+        $me = \App\Services\AuthServiceClient::withToken($token)->me();
 
-    if ($response->failed()) {
-        return redirect('/login');
-    }
+        if (! $me) {
+            abort(503, 'Could not verify login with auth-service.');
+        }
 
-    // Works whether /api/me is wrapped in "data" or not
-    $me = $response->json('data') ?? $response->json();
+        $request->session()->regenerate();
 
-    $request->session()->regenerate();
+        session([
+            'token' => $token,
+            'user'  => [
+                'id'           => $me['id'],
+                'name'         => $me['name'],
+                'role'         => $me['role'],
+                'placement_id' => $me['placement_id'] ?? null,
+            ],
+        ]);
 
-    session([
-        'token' => $token,
-        'user'  => [
-            'id'           => $me['id'],
-            'name'         => $me['name'],
-            'role'         => $me['role'],
-            'placement_id' => $me['placement_id'] ?? null,
-        ],
-    ]);
-
-    return redirect()->intended('/reports');
-});
+        return redirect()->intended('/reports');
+    });
 
 // 3) Logout
 Route::get('/logout', function (Request $request) {
@@ -112,6 +103,15 @@ Route::middleware(['locale', 'logged.in'])->group(function () {
     Route::get('/evaluations/{id}', [EvaluationController::class, 'show']);
     Route::get('/evaluations/{id}/edit', [EvaluationController::class, 'edit']);
     Route::put('/evaluations/{id}', [EvaluationController::class, 'update']);
+
+    // TEMP - delete after testing step 46
+    Route::get('/test-auth-client', function (\App\Services\AuthServiceClient $auth) {
+        return [
+            'me'            => $auth->me(),
+            'placement_ids' => $auth->placementIds(),
+            'count'         => count($auth->placements()),
+        ];
+    });
 
 });
 

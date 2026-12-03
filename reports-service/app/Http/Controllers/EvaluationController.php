@@ -3,26 +3,51 @@
 namespace App\Http\Controllers;
 
 use App\Models\Evaluation;
+use App\Services\AuthServiceClient;
 use Illuminate\Http\Request;
 
 class EvaluationController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Placement IDs the current user is allowed to see.
+     * student = her own, supervisor = his (from auth-service), coordinator = all (from auth-service)
      */
-    public function index()
+    private function allowedPlacementIds(AuthServiceClient $auth): array
     {
         if (session('user.role') === 'student') {
-            $placementIds = [session('user.placement_id')];
-        } else {
-            $placementIds = [1, 2, 3, 4, 5, 6]; // temporary until Phase 7
+            return [(int) session('user.placement_id')];
         }
+
+        return $auth->placementIds();
+    }
+
+    /**
+     * Only a supervisor, and only for his own placements.
+     */
+    private function onlyMySupervisor(int $placementId, AuthServiceClient $auth): void
+    {
+        if (session('user.role') !== 'supervisor') {
+            abort(403, 'Only supervisors can manage evaluations.');
+        }
+
+        if (! in_array($placementId, $auth->placementIds())) {
+            abort(403, 'This student is not under your supervision.');
+        }
+    }
+
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(AuthServiceClient $auth)
+    {
+        $placementIds = $this->allowedPlacementIds($auth);
 
         $evaluations = Evaluation::whereIn('placement_id', $placementIds)->get()->keyBy('placement_id');
 
         return view('evaluations.index', [
             'placementIds' => $placementIds,
             'evaluations'  => $evaluations,
+            'placements'   => $auth->placementsById(), // student_name, company_name (optional in the view)
             'page'         => 'evaluations',
         ]);
     }
@@ -30,11 +55,9 @@ class EvaluationController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create($placement)
+    public function create(AuthServiceClient $auth, $placement)
     {
-        if (session('user.role') !== 'supervisor') {
-            abort(403, 'Only supervisors can manage evaluations.');
-        }
+        $this->onlyMySupervisor((int) $placement, $auth);
 
         return view('evaluations.form', [
             'placementId' => $placement,
@@ -46,11 +69,9 @@ class EvaluationController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request, AuthServiceClient $auth)
     {
-        if (session('user.role') !== 'supervisor') {
-            abort(403, 'Only supervisors can manage evaluations.');
-        }
+        $this->onlyMySupervisor((int) $request->input('placement_id'), $auth);
 
         $data = $request->validate([
             'placement_id'     => 'required|integer|unique:evaluations,placement_id', // one evaluation per placement
@@ -73,15 +94,22 @@ class EvaluationController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show($id)
+    public function show(AuthServiceClient $auth, $id)
     {
         $evaluation = Evaluation::findOrFail($id);
-        if (session('user.role') === 'student') {
-            if ($evaluation->placement_id !== session('user.placement_id')
+        $role = session('user.role');
+
+        if ($role === 'student') {
+            if ((int) $evaluation->placement_id !== (int) session('user.placement_id')
                 || $evaluation->status !== 'submitted') {
                 abort(403);
             }
+        } elseif ($role === 'supervisor') {
+            if (! in_array((int) $evaluation->placement_id, $auth->placementIds())) {
+                abort(403);
+            }
         }
+        // coordinator sees all
 
         return view('evaluations.show', ['evaluation' => $evaluation, 'page' => 'evaluations']);
     }
@@ -89,13 +117,11 @@ class EvaluationController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit($id)
+    public function edit(AuthServiceClient $auth, $id)
     {
-        if (session('user.role') !== 'supervisor') {
-            abort(403, 'Only supervisors can manage evaluations.');
-        }
-
         $evaluation = Evaluation::findOrFail($id);
+        $this->onlyMySupervisor($evaluation->placement_id, $auth);
+
         if ($evaluation->status == 'submitted') abort(403); // locked after submission
 
         return view('evaluations.form', [
@@ -108,13 +134,11 @@ class EvaluationController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, AuthServiceClient $auth, $id)
     {
-        if (session('user.role') !== 'supervisor') {
-            abort(403, 'Only supervisors can manage evaluations.');
-        }
-
         $evaluation = Evaluation::findOrFail($id);
+        $this->onlyMySupervisor($evaluation->placement_id, $auth);
+
         if ($evaluation->status == 'submitted') abort(403); // locked after submission
 
         $data = $request->validate([

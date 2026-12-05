@@ -24,6 +24,9 @@ Route::get('/lang/{locale}', function ($locale) {
 // Login, logout and student sign up from laravel/ui; password reset and email verification are disabled
 Auth::routes(['reset' => false, 'verify' => false]);
 
+// Logout used by the other services: GET so they can send the browser here with a link
+Route::get('/sso/logout', [\App\Http\Controllers\Auth\LoginController::class, 'ssoLogout'])->name('sso.logout');
+
 // Coordinator only. Defined first so /placements/create is not read as /placements/{placement}
 Route::middleware(['auth', 'role:coordinator'])->group(function () {
     Route::resource('companies', CompanyController::class)->except('show');

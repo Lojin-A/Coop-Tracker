@@ -44,7 +44,7 @@
             @if ($role === 'coordinator')
                 <a href="/companies" class="{{ request()->is('companies*') ? 'active' : '' }}">{{ __('messages.companies') }}</a>
                 <a href="/placements" class="{{ request()->is('placements*') ? 'active' : '' }}">{{ __('messages.placements') }}</a>
-                <a href="/students" class="{{ request()->is('students*') ? 'active' : '' }}">{{ __('messages.students') }}</a>
+                <a href="/students" class="{{ request()->is('students*') ? 'active' : '' }}">{{ __('messages.my_students') }}</a>
                 <a href="/supervisors" class="{{ request()->is('supervisors*') ? 'active' : '' }}">{{ __('messages.supervisors') }}</a>
             @elseif ($role === 'supervisor')
                 <a href="/placements" class="{{ request()->is('placements*') ? 'active' : '' }}">{{ __('messages.my_students') }}</a>

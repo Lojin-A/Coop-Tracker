@@ -59,11 +59,16 @@ Route::get('/auth/callback', function (Request $request) {
         }
 
         // Ask Jana's auth-service who this token belongs to (GET /api/me)
-        $me = \App\Services\AuthServiceClient::withToken($token)->me();
+        $client = \App\Services\AuthServiceClient::withToken($token);
+        $me = $client->me();
 
         if (! $me) {
             abort(503, 'Could not verify login with auth-service.');
         }
+
+        // Company name: only when all the user's placements are in ONE company
+        $companies = array_values(array_unique(array_column($client->placements(), 'company_name')));
+        $companyName = count($companies) === 1 ? $companies[0] : null;
 
         $request->session()->regenerate();
 
@@ -74,18 +79,25 @@ Route::get('/auth/callback', function (Request $request) {
                 'name'         => $me['name'],
                 'role'         => $me['role'],
                 'placement_id' => $me['placement_id'] ?? null,
+                'company_name' => $companyName,
             ],
         ]);
 
         return redirect()->intended('/reports');
     });
 
-// 3) Logout
-Route::get('/logout', function (Request $request) {
-    $request->session()->flush();
+    // 3) Logout: clear my session, then log out of Jana's service too (her /sso/logout),
+    //    otherwise her open session logs the user straight back in.
+    Route::post('/logout', function (Request $request) {
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-    return redirect('/login');
-});
+        $callback = url('/auth/callback');
+
+        return redirect()->away(
+            config('services.auth_service.url') . '/sso/logout?redirect=' . urlencode($callback)
+        );
+    });
 
 // All my pages go here (Phase 4)
 Route::middleware(['locale', 'logged.in'])->group(function () {
@@ -107,9 +119,11 @@ Route::middleware(['locale', 'logged.in'])->group(function () {
     // TEMP - delete after testing step 46
     Route::get('/test-auth-client', function (\App\Services\AuthServiceClient $auth) {
         return [
-            'me'            => $auth->me(),
-            'placement_ids' => $auth->placementIds(),
-            'count'         => count($auth->placements()),
+            'me'              => $auth->me(),
+            'placement_ids'   => $auth->placementIds(),
+            'count'           => count($auth->placements()),
+            'first_placement' => $auth->placements()[0] ?? null,
+            'session_user'    => session('user'),
         ];
     });
 

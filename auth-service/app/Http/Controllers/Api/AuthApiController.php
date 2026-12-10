@@ -45,4 +45,12 @@ class AuthApiController extends Controller
             'placement_id' => $user->placement?->id,
         ]);
     }
+
+    // Revokes only the token that made this request (used by the PWA / other services)
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json(['message' => 'Logged out'], 200);
+    }
 }

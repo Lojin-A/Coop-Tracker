@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Company;
 use App\Models\Placement;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -42,10 +43,11 @@ class PlacementController extends Controller
             'supervisor_id'  => ['required', Rule::exists('users', 'id')->where('role', 'supervisor')],
             'company_id'     => 'required|exists:companies,id',
             'start_date'     => 'required|date',
-            'end_date'       => 'required|date|after:start_date',
             'required_weeks' => 'required|integer|min:1',
             'status'         => 'required|in:active,completed,cancelled',
         ]);
+
+        $data['end_date'] = $this->calculateEndDate($data);
 
         Placement::create($data);
 
@@ -76,10 +78,11 @@ class PlacementController extends Controller
             'supervisor_id'  => ['required', Rule::exists('users', 'id')->where('role', 'supervisor')],
             'company_id'     => 'required|exists:companies,id',
             'start_date'     => 'required|date',
-            'end_date'       => 'required|date|after:start_date',
             'required_weeks' => 'required|integer|min:1',
             'status'         => 'required|in:active,completed,cancelled',
         ]);
+
+        $data['end_date'] = $this->calculateEndDate($data);
 
         $placement->update($data);
 
@@ -92,6 +95,14 @@ class PlacementController extends Controller
         $placement->delete();
 
         return redirect('/placements')->with('success', 'messages.placement_deleted');
+    }
+
+    // End date is calculated by the system, not typed by the user: start_date + required_weeks
+    private function calculateEndDate(array $data): string
+    {
+        return Carbon::parse($data['start_date'])
+            ->addWeeks((int) $data['required_weeks'])
+            ->toDateString();
     }
 
     // Data needed by the create and edit dropdowns

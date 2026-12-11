@@ -41,4 +41,16 @@ return [
         'url' => env('AUTH_SERVICE_URL', 'http://localhost:8001'),
     ],
 
+    // Raneem's Reports & Evaluation service. Used only for the sidebar
+    // hand-off links (same token pattern as the login flow), never called
+    // from our own backend.
+    'reports_evaluation' => [
+        'url' => env('REPORTS_SERVICE_URL', 'http://localhost:8003'),
+    ],
+
+    // Shahad's Dashboard & Integrations service. Same hand-off-link use.
+    'dashboard' => [
+        'url' => env('DASHBOARD_SERVICE_URL', 'http://localhost:8000'),
+    ],
+
 ];

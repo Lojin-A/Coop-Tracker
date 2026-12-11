@@ -26,7 +26,7 @@
             <span class="fw-bold" style="color: #fff; font-size: 20px;">Coop Tracker</span>
         </div>
         <ul class="nav nav-pills flex-column gap-1">
-            <li class="nav-item"><a class="nav-link" href="#">{{ __('attendance.sidebar_dashboard') }}</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ config('services.dashboard.url') }}/auth/callback?token={{ session('token') }}">{{ __('attendance.sidebar_dashboard') }}</a></li>
             @yield('sidebar-links')
         </ul>
     </nav>
@@ -34,7 +34,12 @@
     <div class="flex-grow-1 p-4" style="margin-inline-start: 220px;">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h3 class="mb-0">@yield('title')</h3>
-            <div>
+            <div class="d-flex align-items-center gap-3">
+                @if(session('user'))
+                    <span class="text-muted">{{ session('user')['name'] }}</span>
+                    <a href="/logout" class="link-secondary text-decoration-none">{{ __('attendance.sidebar_logout') }}</a>
+                    <span class="text-muted">|</span>
+                @endif
                 <a href="{{ route('lang.switch', 'en') }}" class="link-secondary text-decoration-none">EN</a>
                 <span class="text-muted">|</span>
                 <a href="{{ route('lang.switch', 'ar') }}" class="link-secondary text-decoration-none">العربية</a>

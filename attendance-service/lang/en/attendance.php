@@ -33,6 +33,7 @@ return [
     'approved_hours' => 'Approved hours',
     'approved_days' => 'Approved days',
     'waiting_approval' => 'Waiting for approval',
+    'check_in_btn' => 'Check in',
     'check_out_btn' => 'Check out',
     'not_checked_out' => 'Not checked out yet',
     'today_complete' => 'Today\'s attendance recorded',
@@ -48,6 +49,7 @@ return [
     'status_in_progress' => 'In progress',
 
     'sidebar_dashboard' => 'Dashboard',
+    'sidebar_logout' => 'Logout',
     'sidebar_my_students' => 'My Students',
     'sidebar_attendance' => 'Attendance',
     'sidebar_my_attendance' => 'My Attendance',

@@ -1,15 +1,26 @@
-// Talks to the Attendance service's REST API.
+// Talks to two services:
+// - auth-service (Jana's): login, and fetching the logged-in user's own
+//   profile (role, placement_id).
+// - attendance-service (this project): check-in/out and attendance history,
+//   using the bearer token auth-service issued.
 //
-// IMPORTANT: change this if your attendance-service runs somewhere else
-// (e.g. a Laragon virtual host like http://attendance-service.test, or a
-// different port). This matches the APP_URL in attendance-service/.env
-// at the time this was written.
+// IMPORTANT: change these if either service runs somewhere else.
+const AUTH_BASE = "http://localhost:8001/api";
 const API_BASE = "http://localhost:8002/api";
 
 const els = {
-  placementInput: document.getElementById("placement-id"),
-  savePlacementBtn: document.getElementById("save-placement"),
-  activePlacement: document.getElementById("active-placement"),
+  loginCard: document.getElementById("login-card"),
+  loginEmail: document.getElementById("login-email"),
+  loginPassword: document.getElementById("login-password"),
+  loginBtn: document.getElementById("login-btn"),
+  loginMessage: document.getElementById("login-message"),
+
+  userBar: document.getElementById("user-bar"),
+  userInfo: document.getElementById("user-info"),
+  logoutBtn: document.getElementById("logout-btn"),
+
+  roleBlockedCard: document.getElementById("role-blocked-card"),
+
   statsCard: document.getElementById("stats-card"),
   statApproved: document.getElementById("stat-approved"),
   statAbsent: document.getElementById("stat-absent"),
@@ -22,31 +33,84 @@ const els = {
   historyBody: document.querySelector("#history-table tbody"),
 };
 
-// TEMPORARY: the placement ID is kept in the browser's own storage, not
-// behind a login, because Auth/Placements isn't wired up yet. Once it is,
-// this whole block goes away and the ID comes from the logged-in user.
-function getStoredPlacementId() {
-  return localStorage.getItem("placement_id");
+// The token and the user's own profile (id, name, role, placement_id) live
+// in localStorage, so the login survives a reload/restart — same spot the
+// placement ID used to live in before real auth existed.
+function getAuth() {
+  const token = localStorage.getItem("auth_token");
+  const userJson = localStorage.getItem("auth_user");
+  if (!token || !userJson) return null;
+  return { token, user: JSON.parse(userJson) };
 }
 
-function setStoredPlacementId(id) {
-  localStorage.setItem("placement_id", id);
+function setAuth(token, user) {
+  localStorage.setItem("auth_token", token);
+  localStorage.setItem("auth_user", JSON.stringify(user));
 }
 
-async function apiGet(path) {
-  const res = await fetch(`${API_BASE}${path}`);
-  const body = await res.json().catch(() => null);
-  return { ok: res.ok, status: res.status, body };
+function clearAuth() {
+  localStorage.removeItem("auth_token");
+  localStorage.removeItem("auth_user");
 }
 
-async function apiPost(path, data) {
-  const res = await fetch(`${API_BASE}${path}`, {
+async function authPost(path, data) {
+  const res = await fetch(`${AUTH_BASE}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
   const body = await res.json().catch(() => null);
   return { ok: res.ok, status: res.status, body };
+}
+
+async function authGet(path, token) {
+  const res = await fetch(`${AUTH_BASE}${path}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const body = await res.json().catch(() => null);
+  return { ok: res.ok, status: res.status, body };
+}
+
+// apiGet/apiPost always attach the stored token — every attendance-service
+// route requires one now. A 401 means the token's gone bad (expired/
+// revoked), so these drop straight back to the login screen rather than
+// failing silently.
+async function apiGet(path) {
+  const auth = getAuth();
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: { Authorization: `Bearer ${auth?.token}` },
+  });
+  if (res.status === 401) {
+    handleExpiredSession();
+    return { ok: false, status: 401, body: null };
+  }
+  const body = await res.json().catch(() => null);
+  return { ok: res.ok, status: res.status, body };
+}
+
+async function apiPost(path, data = {}) {
+  const auth = getAuth();
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${auth?.token}`,
+    },
+    body: JSON.stringify(data),
+  });
+  if (res.status === 401) {
+    handleExpiredSession();
+    return { ok: false, status: 401, body: null };
+  }
+  const body = await res.json().catch(() => null);
+  return { ok: res.ok, status: res.status, body };
+}
+
+function handleExpiredSession() {
+  clearAuth();
+  showLoggedOutState();
+  els.loginMessage.textContent = "Your session expired — please log in again.";
+  els.loginMessage.className = "message error";
 }
 
 function showMessage(text, isError = false) {
@@ -82,16 +146,13 @@ async function refreshStats(placementId) {
   els.statsCard.classList.remove("hidden");
 }
 
-async function refreshForPlacement(placementId) {
-  // GET /api/attendance expects placement_id as a query param.
-  const history = await apiGet(`/attendance?placement_id=${placementId}`);
-  if (!history.ok) {
-    showMessage("Could not load attendance history.", true);
-    return;
-  }
+async function refreshAttendance() {
+  // GET /api/attendance — no placement_id needed anymore; the server reads
+  // it from the verified token.
+  const history = await apiGet(`/attendance`);
+  if (!history.ok) return;
 
   renderHistory(history.body);
-  refreshStats(placementId);
 
   const today = new Date().toISOString().slice(0, 10);
   const todayRecord = history.body.find((r) => r.date === today);
@@ -111,50 +172,92 @@ async function refreshForPlacement(placementId) {
   }
 }
 
-function activatePlacement(placementId) {
-  setStoredPlacementId(placementId);
-  els.activePlacement.textContent = `Active placement: #${placementId}`;
-  els.actionCard.classList.remove("hidden");
-  els.historyCard.classList.remove("hidden");
-  refreshForPlacement(placementId);
+function showLoggedOutState() {
+  els.loginCard.classList.remove("hidden");
+  els.userBar.classList.add("hidden");
+  els.roleBlockedCard.classList.add("hidden");
+  els.statsCard.classList.add("hidden");
+  els.actionCard.classList.add("hidden");
+  els.historyCard.classList.add("hidden");
 }
 
-els.savePlacementBtn.addEventListener("click", () => {
-  const id = els.placementInput.value;
-  if (!id) return;
-  activatePlacement(id);
+function showLoggedInState(user) {
+  els.loginCard.classList.add("hidden");
+  els.loginMessage.textContent = "";
+  els.userBar.classList.remove("hidden");
+  els.userInfo.textContent = `${user.name} (${user.role})`;
+
+  if (user.role !== "student") {
+    els.roleBlockedCard.classList.remove("hidden");
+    return;
+  }
+
+  els.roleBlockedCard.classList.add("hidden");
+  els.actionCard.classList.remove("hidden");
+  els.historyCard.classList.remove("hidden");
+  refreshAttendance();
+  if (user.placement_id) {
+    refreshStats(user.placement_id);
+  }
+}
+
+els.loginBtn.addEventListener("click", async () => {
+  const email = els.loginEmail.value.trim();
+  const password = els.loginPassword.value;
+  if (!email || !password) return;
+
+  const result = await authPost("/login", { email, password });
+  if (!result.ok) {
+    els.loginMessage.textContent = result.body?.message ?? "Login failed.";
+    els.loginMessage.className = "message error";
+    return;
+  }
+
+  // The login response has id/name/role but not placement_id — that only
+  // comes from /me, so fetch it once right after logging in.
+  const me = await authGet("/me", result.body.token);
+  const user = me.ok ? me.body : result.body.user;
+
+  setAuth(result.body.token, user);
+  showLoggedInState(user);
+});
+
+els.logoutBtn.addEventListener("click", () => {
+  clearAuth();
+  showLoggedOutState();
+  els.loginEmail.value = "";
+  els.loginPassword.value = "";
 });
 
 els.checkInBtn.addEventListener("click", async () => {
-  const placementId = getStoredPlacementId();
-  const result = await apiPost("/check-in", { placement_id: Number(placementId) });
+  const result = await apiPost("/check-in");
+  if (!result.ok && result.status === 401) return; // already handled
 
   if (result.ok) {
     showMessage("Checked in.");
   } else {
     showMessage(result.body?.message ?? "Check-in failed.", true);
   }
-  refreshForPlacement(placementId);
+  refreshAttendance();
 });
 
 els.checkOutBtn.addEventListener("click", async () => {
-  const placementId = getStoredPlacementId();
-  const result = await apiPost("/check-out", { placement_id: Number(placementId) });
+  const result = await apiPost("/check-out");
+  if (!result.ok && result.status === 401) return; // already handled
 
   if (result.ok) {
     showMessage(`Checked out. ${result.body.hours} hours recorded.`);
   } else {
     showMessage(result.body?.message ?? "Check-out failed.", true);
   }
-  refreshForPlacement(placementId);
+  refreshAttendance();
 });
 
-// On load: if a placement was already set up, skip straight to it.
+// On load: if a token's already stored, skip straight past the login form.
 (function init() {
-  const existing = getStoredPlacementId();
-  if (existing) {
-    els.placementInput.value = existing;
-    activatePlacement(existing);
+  const auth = getAuth();
+  if (auth) {
+    showLoggedInState(auth.user);
   }
 })();
 

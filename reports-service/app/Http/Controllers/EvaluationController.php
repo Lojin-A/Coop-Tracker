@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Evaluation;
 use App\Services\AuthServiceClient;
+use App\Services\AttendanceServiceClient;
 use Illuminate\Http\Request;
 
 class EvaluationController extends Controller
@@ -55,14 +56,15 @@ class EvaluationController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create(AuthServiceClient $auth, $placement)
+    public function create(AuthServiceClient $auth, AttendanceServiceClient $attendance, $placement)
     {
         $this->onlyMySupervisor((int) $placement, $auth);
 
         return view('evaluations.form', [
-            'placementId' => $placement,
-            'evaluation'  => null,   // null = new evaluation
-            'page'        => 'evaluations',
+            'placementId'   => $placement,
+            'evaluation'    => null,   // null = new evaluation
+            'approvedHours' => $attendance->approvedHours((int) $placement),
+            'page'          => 'evaluations',
         ]);
     }
 
@@ -117,7 +119,7 @@ class EvaluationController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(AuthServiceClient $auth, $id)
+    public function edit(AuthServiceClient $auth, AttendanceServiceClient $attendance, $id)
     {
         $evaluation = Evaluation::findOrFail($id);
         $this->onlyMySupervisor($evaluation->placement_id, $auth);
@@ -125,9 +127,10 @@ class EvaluationController extends Controller
         if ($evaluation->status == 'submitted') abort(403); // locked after submission
 
         return view('evaluations.form', [
-            'placementId' => $evaluation->placement_id,
-            'evaluation'  => $evaluation,   // not null = edit mode
-            'page'        => 'evaluations',
+            'placementId'   => $evaluation->placement_id,
+            'evaluation'    => $evaluation,   // not null = edit mode
+            'approvedHours' => $attendance->approvedHours($evaluation->placement_id),
+            'page'          => 'evaluations',
         ]);
     }
 

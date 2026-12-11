@@ -44,7 +44,7 @@
     <div class="col-lg-4">
       <div class="card card-body">
         <div class="small text-muted">{{ __('reports.approved_hours') }}</div>
-        <div class="h4 fw-bold mb-3">120</div> {{-- temporary; Phase 7 gets it from Lojin's service --}}
+          <div class="h4 fw-bold mb-3">{{ $approvedHours ?? '—' }}</div> {{-- from Lojin's attendance-service --}}
 
         <label for="comments" class="form-label small fw-semibold">{{ __('reports.comments') }}</label>
         <textarea id="comments" name="comments" class="form-control mb-3" rows="4">{{ old('comments', $evaluation->comments ?? '') }}</textarea>

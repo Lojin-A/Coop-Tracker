@@ -39,4 +39,8 @@ return [
         'url' => env('AUTH_SERVICE_URL', 'http://127.0.0.1:8001'),
     ],
 
+    'attendance_service' => [
+        'url' => env('ATTENDANCE_SERVICE_URL', 'http://127.0.0.1:8002'),
+    ],
+
 ];

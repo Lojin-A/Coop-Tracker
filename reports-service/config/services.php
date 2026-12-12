@@ -43,4 +43,8 @@ return [
         'url' => env('ATTENDANCE_SERVICE_URL', 'http://127.0.0.1:8002'),
     ],
 
+    'dashboard_service' => [
+        'url' => env('DASHBOARD_SERVICE_URL', 'http://127.0.0.1:8000'),
+    ],
+
 ];

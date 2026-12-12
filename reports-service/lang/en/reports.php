@@ -40,4 +40,12 @@ return [
     'role_supervisor'   => 'Supervisor',
     'role_coordinator'  => 'Coordinator',
     'logout'            => 'Log out',
+    'dashboard'         => 'Dashboard',
+    'companies'         => 'Companies',
+    'placements'        => 'Placements',
+    'students'          => 'Students',
+    'supervisors'       => 'Supervisors',
+    'my_students'       => 'My students',
+    'my_placement'      => 'My placement',
+    'attendance'        => 'Attendance',
 ];

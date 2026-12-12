@@ -39,4 +39,5 @@ return [
     'role_student'      => 'طالب',
     'role_supervisor'   => 'مشرف',
     'role_coordinator'  => 'منسّق',
+    'logout' => 'تسجيل الخروج',
 ];

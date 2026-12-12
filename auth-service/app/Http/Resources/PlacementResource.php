@@ -15,6 +15,8 @@ class PlacementResource extends JsonResource
             'supervisor_id'  => $this->supervisor_id,
             'required_weeks' => $this->required_weeks,
             'student_name'   => $this->student->name,
+            'phone'            => $this->student->phone,
+            'telegram_chat_id' => $this->student->telegram_chat_id,
             'company_name'   => $this->company->name,
             'start_date'     => $this->start_date,
             'end_date'       => $this->end_date,

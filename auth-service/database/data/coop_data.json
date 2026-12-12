@@ -172,7 +172,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500600",
-      "phone": "0553000001"
+      "phone": "966553000001",
+      "telegram_chat_id": null
     },
     {
       "id": 12,
@@ -181,7 +182,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500607",
-      "phone": "0553000002"
+      "phone": "966553000002",
+      "telegram_chat_id": null
     },
     {
       "id": 13,
@@ -190,7 +192,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500614",
-      "phone": "0553000003"
+      "phone": "966553000003",
+      "telegram_chat_id": null
     },
     {
       "id": 14,
@@ -199,7 +202,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500621",
-      "phone": "0553000004"
+      "phone": "966553000004",
+      "telegram_chat_id": "8110661168"
     },
     {
       "id": 15,
@@ -208,7 +212,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500628",
-      "phone": "0553000005"
+      "phone": "966553000005",
+      "telegram_chat_id": null
     },
     {
       "id": 16,
@@ -217,7 +222,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500635",
-      "phone": "0553000006"
+      "phone": "966553000006",
+      "telegram_chat_id": null
     },
     {
       "id": 17,
@@ -226,7 +232,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500642",
-      "phone": "0553000007"
+      "phone": "966553000007",
+      "telegram_chat_id": null
     },
     {
       "id": 18,
@@ -235,7 +242,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500649",
-      "phone": "0553000008"
+      "phone": "966553000008",
+      "telegram_chat_id": null
     },
     {
       "id": 19,
@@ -244,7 +252,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500656",
-      "phone": "0553000009"
+      "phone": "966553000009",
+      "telegram_chat_id": null
     },
     {
       "id": 20,
@@ -253,7 +262,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500663",
-      "phone": "0553000010"
+      "phone": "966553000010",
+      "telegram_chat_id": null
     },
     {
       "id": 21,
@@ -262,7 +272,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500670",
-      "phone": "0553000011"
+      "phone": "966553000011",
+      "telegram_chat_id": null
     },
     {
       "id": 22,
@@ -271,7 +282,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500677",
-      "phone": "0553000012"
+      "phone": "966553000012",
+      "telegram_chat_id": null
     },
     {
       "id": 23,
@@ -280,7 +292,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500684",
-      "phone": "0553000013"
+      "phone": "966553000013",
+      "telegram_chat_id": null
     },
     {
       "id": 24,
@@ -289,7 +302,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500691",
-      "phone": "0553000014"
+      "phone": "966553000014",
+      "telegram_chat_id": null
     },
     {
       "id": 25,
@@ -298,7 +312,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500698",
-      "phone": "0553000015"
+      "phone": "966553000015",
+      "telegram_chat_id": null
     },
     {
       "id": 26,
@@ -307,7 +322,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500705",
-      "phone": "0553000016"
+      "phone": "966553000016",
+      "telegram_chat_id": null
     },
     {
       "id": 27,
@@ -316,7 +332,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500712",
-      "phone": "0553000017"
+      "phone": "966553000017",
+      "telegram_chat_id": null
     },
     {
       "id": 28,
@@ -325,7 +342,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500719",
-      "phone": "0553000018"
+      "phone": "966553000018",
+      "telegram_chat_id": null
     },
     {
       "id": 29,
@@ -334,7 +352,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500726",
-      "phone": "0553000019"
+      "phone": "966553000019",
+      "telegram_chat_id": null
     },
     {
       "id": 30,
@@ -343,7 +362,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500733",
-      "phone": "0553000020"
+      "phone": "966553000020",
+      "telegram_chat_id": null
     },
     {
       "id": 31,
@@ -352,7 +372,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500740",
-      "phone": "0553000021"
+      "phone": "966553000021",
+      "telegram_chat_id": null
     },
     {
       "id": 32,
@@ -361,7 +382,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500747",
-      "phone": "0553000022"
+      "phone": "966553000022",
+      "telegram_chat_id": null
     },
     {
       "id": 33,
@@ -370,7 +392,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500754",
-      "phone": "0553000023"
+      "phone": "966553000023",
+      "telegram_chat_id": null
     },
     {
       "id": 34,
@@ -379,7 +402,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500761",
-      "phone": "0553000024"
+      "phone": "966553000024",
+      "telegram_chat_id": null
     },
     {
       "id": 35,
@@ -388,7 +412,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500768",
-      "phone": "0553000025"
+      "phone": "966553000025",
+      "telegram_chat_id": null
     },
     {
       "id": 36,
@@ -397,7 +422,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500775",
-      "phone": "0553000026"
+      "phone": "966553000026",
+      "telegram_chat_id": null
     },
     {
       "id": 37,
@@ -406,7 +432,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500782",
-      "phone": "0553000027"
+      "phone": "966553000027",
+      "telegram_chat_id": null
     },
     {
       "id": 38,
@@ -415,7 +442,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500789",
-      "phone": "0553000028"
+      "phone": "966553000028",
+      "telegram_chat_id": null
     },
     {
       "id": 39,
@@ -424,7 +452,8 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500796",
-      "phone": "0553000029"
+      "phone": "966553000029",
+      "telegram_chat_id": null
     },
     {
       "id": 40,
@@ -433,7 +462,28 @@
       "role": "student",
       "company_id": null,
       "student_number": "441500803",
-      "phone": "0553000030"
+      "phone": "966553000030",
+      "telegram_chat_id": null
+    },
+    {
+      "id": 41,
+      "name": "Raneem",
+      "email": "raneem@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500810",
+      "phone": "966545494697",
+      "telegram_chat_id": "1500916808"
+    },
+    {
+      "id": 42,
+      "name": "Lojin Ayesh",
+      "email": "lojin@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500817",
+      "phone": "966564845211",
+      "telegram_chat_id": "1912932995"
     }
   ],
   "placements": [
@@ -470,11 +520,11 @@
     {
       "id": 4,
       "student_id": 14,
-      "company_id": 4,
-      "supervisor_id": 6,
+      "company_id": 2,
+      "supervisor_id": 3,
       "start_date": "2026-11-01",
-      "end_date": "2026-12-27",
-      "required_weeks": 8,
+      "end_date": "2027-01-24",
+      "required_weeks": 12,
       "status": "active"
     },
     {
@@ -736,6 +786,26 @@
       "end_date": "2026-08-02",
       "required_weeks": 8,
       "status": "completed"
+    },
+    {
+      "id": 31,
+      "student_id": 41,
+      "company_id": 3,
+      "supervisor_id": 3,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-24",
+      "required_weeks": 12,
+      "status": "active"
+    },
+    {
+      "id": 32,
+      "student_id": 42,
+      "company_id": 8,
+      "supervisor_id": 10,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-10",
+      "required_weeks": 10,
+      "status": "active"
     }
   ]
 }

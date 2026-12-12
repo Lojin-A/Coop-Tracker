@@ -55,7 +55,9 @@ label {
   margin-bottom: 0.25rem;
 }
 
-input[type="number"] {
+input[type="number"],
+input[type="email"],
+input[type="password"] {
   width: 100%;
   padding: 0.5rem;
   border: 1px solid var(--border);
@@ -99,6 +101,12 @@ button:disabled {
 .status {
   font-weight: 600;
   margin-bottom: 0.75rem;
+}
+
+#user-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .stats-row {

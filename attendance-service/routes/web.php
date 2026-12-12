@@ -1,10 +1,67 @@
 <?php
 
 use App\Http\Controllers\AttendanceController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
+// 1) Login: send the visitor to Jana's real login page, telling it to come
+// back to our own /auth/callback once they're signed in.
+Route::get('/login', function () {
+    return redirect(config('services.auth_placements.url') . '/login?redirect=' . url('/auth/callback'));
+})->name('login');
+
+// 2) Jana's page redirects back here with ?token=... after a real login.
+// We verify it's genuine via her own /api/me (never trust a token blindly),
+// store it in our session, then send the user straight to their own page.
+Route::get('/auth/callback', function (Request $request) {
+    $token = $request->query('token');
+
+    $response = Http::withToken($token)
+        ->acceptJson()
+        ->get(config('services.auth_placements.url') . '/api/me');
+
+    if ($response->failed()) {
+        return redirect('/login');
+    }
+
+    session([
+        'token' => $token,
+        'user' => $response->json(),
+    ]);
+
+    return match ($response->json('role')) {
+        'student' => redirect('/attendance/student'),
+        'supervisor' => redirect('/attendance/supervisor'),
+        default => redirect('/'),
+    };
+});
+
+// 3) Logout. Clearing our own session isn't enough on its own — Jana's
+// login page re-authenticates anyone whose browser still holds her live
+// session cookie, so without this, "logout" looked like it did nothing.
+// Her new GET /sso/logout clears her side too (session + Sanctum tokens),
+// then sends the browser to her real login form. We forward our own
+// callback URL as ?redirect=, so if the person logs back in, Jana sends
+// them straight back into this app with a fresh token.
+Route::get('/logout', function () {
+    session()->flush();
+
+    return redirect(
+        config('services.auth_placements.url') . '/logout?redirect=' . url('/auth/callback')
+    );
+});
+
 Route::get('/', function () {
-    return view('welcome');
+    if (! session('token')) {
+        return redirect('/login');
+    }
+
+    return match (session('user')['role'] ?? null) {
+        'student' => redirect('/attendance/student'),
+        'supervisor' => redirect('/attendance/supervisor'),
+        default => redirect('/login'),
+    };
 });
 
 // Language switcher — from the slides' localization pattern.
@@ -14,11 +71,19 @@ Route::get('/lang/{locale}', function ($locale) {
     return back();
 })->name('lang.switch');
 
-Route::get('/attendance/supervisor', [AttendanceController::class, 'supervisorView']);
-Route::get('/attendance/student', [AttendanceController::class, 'studentView']);
+// Everything below here requires a real, verified session (see
+// RequireWebSession) — no more dummy placement_id/token query strings.
+Route::middleware('web.session')->group(function () {
+    Route::get('/attendance/supervisor', [AttendanceController::class, 'supervisorView']);
+    Route::get('/attendance/student', [AttendanceController::class, 'studentView']);
 
-// Supervisor's decision forms (approve / mark absent / edit a previous decision).
-Route::post('/attendance/{id}/status', [AttendanceController::class, 'webUpdateStatus']);
+    // Supervisor's decision forms (approve / mark absent / edit a previous decision).
+    Route::post('/attendance/{id}/status', [AttendanceController::class, 'webUpdateStatus']);
 
-// Student's excuse submission form.
-Route::post('/attendance/{id}/excuse', [AttendanceController::class, 'submitExcuse']);
+    // Student's excuse submission form.
+    Route::post('/attendance/{id}/excuse', [AttendanceController::class, 'submitExcuse']);
+
+    // Student's check-in / check-out buttons.
+    Route::post('/attendance/check-in', [AttendanceController::class, 'webCheckIn']);
+    Route::post('/attendance/check-out', [AttendanceController::class, 'webCheckOut']);
+});

@@ -16,15 +16,22 @@
   </header>
 
   <main>
-    <!-- TEMPORARY: placement ID is typed in by hand because Auth/Placements
-         (Jana's service) isn't wired up yet. Once login exists, this will
-         come from the logged-in student's token instead, same as the
-         placement_id TEMPORARY notes in AttendanceController. -->
-    <section id="setup-card" class="card">
-      <label for="placement-id">Placement ID</label>
-      <input type="number" id="placement-id" placeholder="e.g. 1" />
-      <button id="save-placement">Use this placement</button>
-      <p id="active-placement" class="muted"></p>
+    <section id="login-card" class="card">
+      <label for="login-email">Email</label>
+      <input type="email" id="login-email" placeholder="you@example.com" />
+      <label for="login-password">Password</label>
+      <input type="password" id="login-password" placeholder="Password" />
+      <button id="login-btn">Log in</button>
+      <p id="login-message" class="message"></p>
+    </section>
+
+    <section id="user-bar" class="card hidden">
+      <span id="user-info" class="muted"></span>
+      <button id="logout-btn">Log out</button>
+    </section>
+
+    <section id="role-blocked-card" class="card hidden">
+      <p>This app is for students. Supervisors and coordinators should use the web portal instead.</p>
     </section>
 
     <section id="stats-card" class="card hidden">

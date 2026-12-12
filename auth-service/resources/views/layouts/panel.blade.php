@@ -38,27 +38,37 @@
             <strong class="text-white">Coop Tracker</strong>
         </div>
 
+        @php
+            // Each link goes through our login so the other service receives a token at its /auth/callback
+            $dashboardLink  = '/login?redirect=' . urlencode(config('services.coop.dashboard_url') . '/auth/callback');
+            $attendanceLink = '/login?redirect=' . urlencode(config('services.coop.attendance_url') . '/auth/callback');
+            $reportsLink    = '/login?redirect=' . urlencode(config('services.coop.reports_url') . '/auth/callback');
+        @endphp
+
         <nav aria-label="{{ __('messages.nav_label') }}">
-            {{-- TODO: point this link to the Dashboard service --}}
-            <a href="#">{{ __('messages.dashboard') }}</a>
+            {{-- Dashboard service (Shahad): goes through our login so it receives a token --}}
+            <a href="{{ $dashboardLink }}">{{ __('messages.dashboard') }}</a>
             @if ($role === 'coordinator')
                 <a href="/companies" class="{{ request()->is('companies*') ? 'active' : '' }}">{{ __('messages.companies') }}</a>
                 <a href="/placements" class="{{ request()->is('placements*') ? 'active' : '' }}">{{ __('messages.placements') }}</a>
                 <a href="/students" class="{{ request()->is('students*') ? 'active' : '' }}">{{ __('messages.my_students') }}</a>
                 <a href="/supervisors" class="{{ request()->is('supervisors*') ? 'active' : '' }}">{{ __('messages.supervisors') }}</a>
+                {{-- Same report and evaluation links as the supervisor --}}
+                <a href="{{ $reportsLink }}">{{ __('messages.weekly_reports') }}</a>
+                <a href="{{ $reportsLink }}">{{ __('messages.evaluations') }}</a>
             @elseif ($role === 'supervisor')
                 <a href="/placements" class="{{ request()->is('placements*') ? 'active' : '' }}">{{ __('messages.my_students') }}</a>
                 {{-- Other services: each link goes through our login so the service receives a token
                      at its /auth/callback, then sends the user to the right page for their role --}}
-                <a href="/login?redirect={{ urlencode('http://127.0.0.1:8002/auth/callback') }}">{{ __('messages.attendance') }}</a>
-                <a href="/login?redirect={{ urlencode('http://127.0.0.1:8003/auth/callback') }}">{{ __('messages.weekly_reports') }}</a>
-                <a href="/login?redirect={{ urlencode('http://127.0.0.1:8003/auth/callback') }}">{{ __('messages.evaluations') }}</a>
+                <a href="{{ $attendanceLink }}">{{ __('messages.attendance') }}</a>
+                <a href="{{ $reportsLink }}">{{ __('messages.weekly_reports') }}</a>
+                <a href="{{ $reportsLink }}">{{ __('messages.evaluations') }}</a>
             @else
                 <a href="/placements" class="{{ request()->is('placements*') ? 'active' : '' }}">{{ __('messages.my_placement') }}</a>
                 {{-- Same hand-off links for the student --}}
-                <a href="/login?redirect={{ urlencode('http://127.0.0.1:8002/auth/callback') }}">{{ __('messages.my_attendance') }}</a>
-                <a href="/login?redirect={{ urlencode('http://127.0.0.1:8003/auth/callback') }}">{{ __('messages.weekly_reports') }}</a>
-                <a href="/login?redirect={{ urlencode('http://127.0.0.1:8003/auth/callback') }}">{{ __('messages.my_evaluation') }}</a>
+                <a href="{{ $attendanceLink }}">{{ __('messages.my_attendance') }}</a>
+                <a href="{{ $reportsLink }}">{{ __('messages.weekly_reports') }}</a>
+                <a href="{{ $reportsLink }}">{{ __('messages.my_evaluation') }}</a>
             @endif
         </nav>
     </aside>
@@ -67,15 +77,14 @@
         {{-- Top row: user name and role on one side, language switcher and logout on the other --}}
         <div class="d-flex justify-content-between align-items-start">
             <div>
-                <div class="eyebrow">{{ __('messages.role_' . $role) }}</div>
-                <div class="fw-semibold">{{ auth()->user()->name }}</div>
+                {{-- Same header as the dashboard service: role and name on one line --}}
+                <p class="eyebrow mb-1">{{ __('messages.role_' . $role) }} · {{ auth()->user()->name }}</p>
             </div>
 
             <div class="d-flex align-items-center gap-3">
-                <div>
-                    <a href="/lang/en" class="text-decoration-none">EN</a> |
-                    <a href="/lang/ar" class="text-decoration-none">العربية</a>
-                </div>
+                {{-- One button that switches to the other language, like the dashboard service --}}
+                <a href="/lang/{{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}"
+                   class="btn btn-quiet btn-sm">{{ app()->getLocale() === 'ar' ? 'EN' : 'العربية' }}</a>
 
                 {{-- Logout must be a POST form with a CSRF token --}}
                 <form method="POST" action="{{ route('logout') }}">

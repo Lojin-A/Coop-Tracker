@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    // Addresses of the teammates' services. Set them in .env so they can be
+    // changed (e.g. to a laptop's network IP on presentation day) without editing code.
+    'coop' => [
+        'dashboard_url'  => env('DASHBOARD_SERVICE_URL', 'http://127.0.0.1:8000'),
+        'attendance_url' => env('ATTENDANCE_SERVICE_URL', 'http://127.0.0.1:8002'),
+        'reports_url'    => env('REPORTS_SERVICE_URL', 'http://127.0.0.1:8003'),
+    ],
+
 ];

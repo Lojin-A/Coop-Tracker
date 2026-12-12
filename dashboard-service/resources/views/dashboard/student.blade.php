@@ -8,7 +8,7 @@
 @endsection
 
 @section('actions')
-    <button type="button" class="btn-quiet px-3">EN | العربية</button>
+    <button type="button" class="btn-accent px-3">+ New placement</button>
 @endsection
 
 @section('content')

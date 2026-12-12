@@ -32,15 +32,43 @@ Route::get('/auth/callback', function (Request $request) {
 
 Route::get('/logout', function () {
     session()->flush();
-    return redirect('/login');
+
+    return redirect(config('services.auth.url') . '/logout');
 });
 
+// ---------- Language switch ----------
 
-Route::middleware([\App\Http\Middleware\EnsureLoggedIn::class])->group(function () {
+Route::get('/lang/{locale}', function ($locale) {
+    if (in_array($locale, ['en', 'ar'])) {
+        session(['locale' => $locale]);
+    }
 
-    Route::get('/',           [DashboardController::class, 'coordinator']);
-    Route::get('/supervisor', [DashboardController::class, 'supervisor']);
-    Route::get('/student',    [DashboardController::class, 'student']);
+    return back();
+})->name('lang');
+
+// ---------- Dashboards (need a logged-in user) ----------
+
+Route::middleware([
+    \App\Http\Middleware\EnsureLoggedIn::class,
+    \App\Http\Middleware\SetLocale::class,
+])->group(function () {
+
+        // the front door: send each user to their own dashboard
+    Route::get('/', function () {
+        $role = session('user')['role'] ?? 'coordinator';
+
+        return redirect('/' . $role);
+    });
+
+    Route::get('/coordinator', [DashboardController::class, 'coordinator'])
+        ->middleware(\App\Http\Middleware\EnsureRole::class . ':coordinator');
+
+    Route::get('/supervisor', [DashboardController::class, 'supervisor'])
+        ->middleware(\App\Http\Middleware\EnsureRole::class . ':supervisor');
+
+    Route::get('/student', [DashboardController::class, 'student'])
+        ->middleware(\App\Http\Middleware\EnsureRole::class . ':student');
+
     Route::post('/reminders', [ReminderController::class, 'send'])->name('reminders.send');
 
 });

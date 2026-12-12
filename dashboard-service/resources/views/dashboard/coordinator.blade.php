@@ -1,15 +1,14 @@
 @extends('layouts.app')
 
-@section('role', 'Coordinator')
-@section('title', 'Training overview')
+@section('role', __('dash.coordinator'))
+@section('title', __('dash.training_overview'))
 
 @section('sidebar')
     @include('partials.sidemenu')
 @endsection
 
 @section('actions')
-    <button type="button" class="btn-quiet px-3">EN | العربية</button>
-    <button type="button" class="btn-accent px-3">+ New placement</button>
+    <button type="button" class="btn-accent px-3">{{ __('dash.new_placement') }}</button>
 @endsection
 
 @section('content')
@@ -20,11 +19,12 @@
     @if (session('error'))
         <div class="alert alert-danger py-2">{{ session('error') }}</div>
     @endif
+
     <p class="mb-3 d-flex flex-wrap gap-3" style="font-size: 13px;">
         @foreach ($stats['services'] as $service)
             <span>
                 <span class="{{ $service['live'] ? 'badge-ok' : 'badge-pending' }}">
-                    ● {{ $service['live'] ? 'Live' : 'Offline' }}
+                    ● {{ $service['live'] ? __('dash.live') : __('dash.offline') }}
                 </span>
                 <span class="text-muted-2">{{ $service['name'] }}</span>
             </span>
@@ -52,7 +52,7 @@
         <div class="col-lg-6">
             <div class="card h-100">
                 <div class="card-body">
-                    <h2 class="mb-3">Students per company</h2>
+                    <h2 class="mb-3">{{ __('dash.students_per_company') }}</h2>
 
                     @foreach ($stats['companies'] as $company)
                         <div class="d-flex align-items-center gap-2 mb-2" style="font-size: 14px;">
@@ -70,10 +70,10 @@
         <div class="col-lg-6">
             <div class="card h-100">
                 <div class="card-body">
-                    <h2 class="mb-3">Average hours logged per week</h2>
+                    <h2 class="mb-3">{{ __('dash.avg_hours_per_week') }}</h2>
 
-                    <svg viewBox="0 0 560 220" role="img"
-                         aria-label="Average weekly hours rising from 32 to 40 over 8 weeks"
+                    <svg viewBox="0 0 560 220" role="img" dir="ltr"
+                         aria-label="{{ __('dash.avg_hours_per_week') }}"
                          style="width: 100%; height: auto;">
 
                         <line x1="40" y1="190" x2="540" y2="190" stroke="#CBD5E0" stroke-width="1"></line>
@@ -104,19 +104,21 @@
     <div class="card">
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h2 class="mb-0">Late weekly reports</h2>
-                <a href="#" class="fw-semibold text-decoration-none" style="font-size: 14px;">View all reports</a>
+                <h2 class="mb-0">{{ __('dash.late_weekly_reports') }}</h2>
+                <a href="#" class="fw-semibold text-decoration-none" style="font-size: 14px;">
+                    {{ __('dash.view_all_reports') }}
+                </a>
             </div>
 
             <div class="table-responsive">
                 <table class="table align-middle">
                     <thead>
                         <tr>
-                            <th>Student</th>
-                            <th>Company</th>
-                            <th>Week</th>
-                            <th>Days late</th>
-                            <th>Action</th>
+                            <th>{{ __('dash.student') }}</th>
+                            <th>{{ __('dash.company') }}</th>
+                            <th>{{ __('dash.week') }}</th>
+                            <th>{{ __('dash.days_late') }}</th>
+                            <th>{{ __('dash.action') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -127,7 +129,7 @@
                                 <td>{{ $row['week'] }}</td>
                                 <td><span class="badge-late">{{ $row['days'] }}</span></td>
                                 <td>
-                                <div class="d-flex gap-1">
+                                    <div class="d-flex gap-1">
                                         <form method="POST" action="{{ route('reminders.send') }}">
                                             @csrf
                                             <input type="hidden" name="student" value="{{ $row['student'] }}">
@@ -143,11 +145,10 @@
                                         </a>
                                     </div>
                                 </td>
-                               
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="text-muted-2">No late reports</td>
+                                <td colspan="5" class="text-muted-2">{{ __('dash.no_late_reports') }}</td>
                             </tr>
                         @endforelse
                     </tbody>

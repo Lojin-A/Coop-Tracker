@@ -102,4 +102,9 @@ return [
     'no_supervisors'       => 'No supervisors yet.',
     'supervisor_created'   => 'Supervisor account created.',
     'attendance'           => 'Attendance',
+    'my_attendance'        => 'My Attendance',
+    'weekly_reports'       => 'Weekly Reports',
+    'evaluations'          => 'Evaluations',
+    'my_evaluation'        => 'My Evaluation',
+    'company_full'         => 'This company has no seats available.',
 ];

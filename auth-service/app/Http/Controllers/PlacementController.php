@@ -41,7 +41,7 @@ class PlacementController extends Controller
         $data = $request->validate([
             'student_id'     => ['required', Rule::exists('users', 'id')->where('role', 'student'), 'unique:placements,student_id'],
             'supervisor_id'  => ['required', Rule::exists('users', 'id')->where('role', 'supervisor')],
-            'company_id'     => 'required|exists:companies,id',
+            'company_id'     => ['required', 'exists:companies,id', $this->companyHasSeat()],
             'start_date'     => 'required|date',
             'required_weeks' => 'required|integer|min:1',
             'status'         => 'required|in:active,completed,cancelled',
@@ -76,7 +76,7 @@ class PlacementController extends Controller
         $data = $request->validate([
             'student_id'     => ['required', Rule::exists('users', 'id')->where('role', 'student'), Rule::unique('placements', 'student_id')->ignore($placement->id)],
             'supervisor_id'  => ['required', Rule::exists('users', 'id')->where('role', 'supervisor')],
-            'company_id'     => 'required|exists:companies,id',
+            'company_id'     => ['required', 'exists:companies,id', $this->companyHasSeat($placement)],
             'start_date'     => 'required|date',
             'required_weeks' => 'required|integer|min:1',
             'status'         => 'required|in:active,completed,cancelled',
@@ -103,6 +103,31 @@ class PlacementController extends Controller
         return Carbon::parse($data['start_date'])
             ->addWeeks((int) $data['required_weeks'])
             ->toDateString();
+    }
+
+    // Validation rule: the chosen company must still have a free seat.
+    // Cancelled placements do not take a seat. When editing, the check only runs
+    // if the company was changed, so editing other fields of a placement still works.
+    private function companyHasSeat(?Placement $current = null): \Closure
+    {
+        return function ($attribute, $value, $fail) use ($current) {
+            if ($current && (int) $value === (int) $current->company_id) {
+                return;
+            }
+
+            $company = Company::find($value);
+            if (! $company) {
+                return; // the exists rule already reports this
+            }
+
+            $taken = Placement::where('company_id', $company->id)
+                ->where('status', '!=', 'cancelled')
+                ->count();
+
+            if ($taken >= $company->seats) {
+                $fail(__('messages.company_full'));
+            }
+        };
     }
 
     // Data needed by the create and edit dropdowns

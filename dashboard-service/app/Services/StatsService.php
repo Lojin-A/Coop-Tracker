@@ -4,7 +4,7 @@ namespace App\Services;
 
 class StatsService
 {
-            public function coordinator($lateLive = null, $placementsLive = null, $placementList = null, $hoursLive = null)
+    public function coordinator($lateLive = null, $placementsLive = null, $placementList = null, $hoursLive = null)
     {
         $isLateLive       = $lateLive !== null;
         $isPlacementsLive = $placementsLive !== null;
@@ -30,8 +30,8 @@ class StatsService
                 $late[] = [
                     'student' => $info['student'] ?? ('Placement #' . $row['placement_id']),
                     'company' => $info['company'] ?? '—',
-                    'week'    => 'Week ' . $row['week_no'],
-                    'days'    => round(Carbon::parse($row['submitted_at'])->diffInDays(now())) . ' days',
+                    'week'    => __('dash.week') . ' ' . $row['week_no'],
+                    'days'    => $row['days_late'] . ' ' . __('dash.days'),
                 ];
             }
 
@@ -88,15 +88,15 @@ class StatsService
 
         return [
             'services' => [
-                ['name' => 'Auth & Placements', 'live' => $isPlacementsLive],
-                ['name' => 'Attendance',        'live' => $isHoursLive],
-                ['name' => 'Reports',           'live' => $isLateLive],
+                ['name' => __('dash.svc_auth'),       'live' => $isPlacementsLive],
+                ['name' => __('dash.svc_attendance'), 'live' => $isHoursLive],
+                ['name' => __('dash.svc_reports'),    'live' => $isLateLive],
             ],
             'kpis' => [
-                ['label' => 'Active students',     'value' => $activeStudents, 'note' => $isPlacementsLive ? 'live from auth service' : 'sample data', 'class' => 'text-accent'],
-                ['label' => 'Partner companies',   'value' => $companyCount,   'note' => $isPlacementsLive ? 'live from auth service' : 'sample data', 'class' => 'text-accent'],
-                ['label' => 'Avg hours completed', 'value' => $avgHours,       'note' => $isHoursLive ? 'of 640 · live from attendance' : 'of 640 required', 'class' => 'text-muted-2'],
-                ['label' => 'Late reports',        'value' => $lateCount,      'note' => $isLateLive ? 'live from reports service' : 'sample data', 'class' => 'text-warn'],
+                ['label' => __('dash.kpi_active_students'),   'value' => $activeStudents, 'note' => $isPlacementsLive ? __('dash.note_live_auth') : __('dash.note_sample'), 'class' => 'text-accent'],
+                ['label' => __('dash.kpi_partner_companies'), 'value' => $companyCount,   'note' => $isPlacementsLive ? __('dash.note_live_auth') : __('dash.note_sample'), 'class' => 'text-accent'],
+                ['label' => __('dash.kpi_avg_hours'),         'value' => $avgHours,       'note' => $isHoursLive ? __('dash.note_live_attendance') : __('dash.note_of_640'), 'class' => 'text-muted-2'],
+                ['label' => __('dash.kpi_late_reports'),      'value' => $lateCount,      'note' => $isLateLive ? __('dash.note_live_reports') : __('dash.note_sample'), 'class' => 'text-warn'],
             ],
             'companies'   => $companies,
             'weeks'       => $this->weeks(),
@@ -114,10 +114,10 @@ class StatsService
             'company' => 'SABIC',
             'live'    => $isLive,
             'kpis' => [
-                ['label' => 'My students',       'value' => '6',      'note' => 'all active',       'class' => 'text-accent'],
-                ['label' => 'Pending approvals', 'value' => $pending, 'note' => $isLive ? 'live from attendance service' : 'sample data', 'class' => 'text-warn'],
-                ['label' => 'Reports to review', 'value' => '4',      'note' => '2 new',            'class' => 'text-danger-2'],
-                ['label' => 'Evaluations due',   'value' => '2',      'note' => 'end of training',  'class' => 'text-muted-2'],
+                ['label' => __('dash.kpi_my_students'),       'value' => '6',      'note' => __('dash.note_all_active'), 'class' => 'text-accent'],
+                ['label' => __('dash.kpi_pending_approvals'), 'value' => $pending, 'note' => $isLive ? __('dash.note_live_att_short') : __('dash.note_sample'), 'class' => 'text-warn'],
+                ['label' => __('dash.kpi_reports_to_review'), 'value' => '4',      'note' => __('dash.note_two_new'), 'class' => 'text-danger-2'],
+                ['label' => __('dash.kpi_evaluations_due'),   'value' => '2',      'note' => __('dash.note_end_training'), 'class' => 'text-muted-2'],
             ],
             'pending' => [
                 ['student' => 'Sara Khan',   'date' => 'Sun 4 Oct', 'in' => '07:58', 'out' => '15:02', 'hours' => '7.0'],
@@ -138,7 +138,7 @@ class StatsService
         ];
     }
 
-    public function student()
+       public function student()
     {
         return [
             'name'     => 'Sara Khan',
@@ -147,18 +147,17 @@ class StatsService
             'required' => 640,
             'percent'  => 49,
             'end_date' => '12 Jan 2027',
-            'today'    => 'Checked in at 07:56 · not checked out yet',
+            'today'    => __('dash.today_status'),
             'weeks'    => $this->studentWeeks(),
             'reports'  => [
-                ['week' => 'Week 6', 'status' => 'Waiting for review', 'pill' => 'pill-wait'],
-                ['week' => 'Week 5', 'status' => 'Reviewed',           'pill' => 'pill-done'],
-                ['week' => 'Week 4', 'status' => 'Reviewed',           'pill' => 'pill-done'],
-                ['week' => 'Week 3', 'status' => 'Reviewed',           'pill' => 'pill-done'],
+                ['week' => __('dash.week') . ' 6', 'status' => __('dash.status_waiting'),  'pill' => 'pill-wait'],
+                ['week' => __('dash.week') . ' 5', 'status' => __('dash.status_reviewed'), 'pill' => 'pill-done'],
+                ['week' => __('dash.week') . ' 4', 'status' => __('dash.status_reviewed'), 'pill' => 'pill-done'],
+                ['week' => __('dash.week') . ' 3', 'status' => __('dash.status_reviewed'), 'pill' => 'pill-done'],
             ],
             'next_week' => 7,
         ];
     }
-
     private function bars($rows, $max)
     {
         $out = [];

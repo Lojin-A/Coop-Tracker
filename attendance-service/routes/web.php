@@ -8,8 +8,21 @@ use Illuminate\Support\Facades\Route;
 // 1) Login: send the visitor to Jana's real login page, telling it to come
 // back to our own /auth/callback once they're signed in.
 Route::get('/login', function () {
+    // Loop guard: if we've already bounced back from a failed callback a
+    // few times in a row, stop redirecting to auth and show a plain error
+    // instead of letting the browser spin forever (ERR_TOO_MANY_REDIRECTS).
+    if (session('login_attempts', 0) >= 3) {
+        return response()->view('errors.login-failed', [], 503);
+    }
+
     return redirect(config('services.auth_placements.url') . '/login?redirect=' . url('/auth/callback'));
 })->name('login');
+
+// Resets the loop guard above and tries again.
+Route::get('/login/retry', function () {
+    session()->forget('login_attempts');
+    return redirect('/login');
+})->name('login.retry');
 
 // 2) Jana's page redirects back here with ?token=... after a real login.
 // We verify it's genuine via her own /api/me (never trust a token blindly),
@@ -19,11 +32,18 @@ Route::get('/auth/callback', function (Request $request) {
 
     $response = Http::withToken($token)
         ->acceptJson()
+        ->timeout(30)
         ->get(config('services.auth_placements.url') . '/api/me');
 
     if ($response->failed()) {
+        // Count this failure so /login's guard above can stop the loop
+        // after a few tries instead of bouncing forever.
+        session(['login_attempts' => session('login_attempts', 0) + 1]);
         return redirect('/login');
     }
+
+    // A real login succeeded — clear any failure count from earlier tries.
+    session()->forget('login_attempts');
 
     session([
         'token' => $token,

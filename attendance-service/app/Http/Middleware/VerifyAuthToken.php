@@ -24,6 +24,7 @@ class VerifyAuthToken
         }
 
         $response = Http::withToken($token)
+            ->timeout(30)
             ->get(config('services.auth_placements.url') . '/api/me');
 
         if ($response->failed()) {

@@ -74,10 +74,12 @@ class LoginController extends Controller
         }
     }
 
-    private function allowedRedirect($url)
+        private function allowedRedirect($url)
     {
         return $url && (str_starts_with($url, 'http://127.0.0.1:')
-                     || str_starts_with($url, 'http://localhost:'));
+                     || str_starts_with($url, 'http://localhost:')
+                     || str_starts_with($url, 'http://192.168.')
+                     || str_starts_with($url, 'http://10.'));
     }
 
     private function sendBackWithToken($url)

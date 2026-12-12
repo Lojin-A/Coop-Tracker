@@ -101,4 +101,5 @@ return [
     'add_supervisor_title' => 'إضافة مشرف',
     'no_supervisors'       => 'لا يوجد مشرفون بعد.',
     'supervisor_created'   => 'تم إنشاء حساب المشرف.',
+    'attendance'           => 'الحضور',
 ];

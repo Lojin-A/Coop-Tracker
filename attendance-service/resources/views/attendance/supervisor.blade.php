@@ -10,29 +10,46 @@
 @endsection
 
 @section('content')
+    @php
+        // Carried on every tab link so switching tabs doesn't drop the
+        // student/week filters chosen below.
+        $filterQuery = http_build_query(array_filter([
+            'student' => $selectedPlacement ?? null,
+            'week' => $week ?? null,
+        ]));
+    @endphp
+
     <ul class="nav nav-tabs mb-3">
         <li class="nav-item">
-            <a class="nav-link {{ $activeStatus === 'pending' ? 'active' : '' }}" href="/attendance/supervisor?status=pending">{{ __('attendance.tab_pending') }} · {{ $pendingCount ?? 0 }}</a>
+            <a class="nav-link {{ $activeStatus === 'pending' ? 'active' : '' }}" href="/attendance/supervisor?status=pending&{{ $filterQuery }}">{{ __('attendance.tab_pending') }} · {{ $pendingCount ?? 0 }}</a>
         </li>
         <li class="nav-item">
-            <a class="nav-link {{ $activeStatus === 'approved' ? 'active' : '' }}" href="/attendance/supervisor?status=approved">{{ __('attendance.tab_approved') }} · {{ $approvedCount ?? 0 }}</a>
+            <a class="nav-link {{ $activeStatus === 'approved' ? 'active' : '' }}" href="/attendance/supervisor?status=approved&{{ $filterQuery }}">{{ __('attendance.tab_approved') }} · {{ $approvedCount ?? 0 }}</a>
         </li>
         <li class="nav-item">
-            <a class="nav-link {{ $activeStatus === 'absent' ? 'active' : '' }}" href="/attendance/supervisor?status=absent">{{ __('attendance.tab_absent') }} · {{ $absentCount ?? 0 }}</a>
+            <a class="nav-link {{ $activeStatus === 'absent' ? 'active' : '' }}" href="/attendance/supervisor?status=absent&{{ $filterQuery }}">{{ __('attendance.tab_absent') }} · {{ $absentCount ?? 0 }}</a>
         </li>
     </ul>
 
     <div class="card">
         <div class="card-body">
             <div class="d-flex justify-content-between mb-3">
-                <div class="d-flex gap-2">
-                    <select class="form-select form-select-sm">
-                        <option>{{ __('attendance.all_my_students') }}</option>
+                <form method="GET" action="/attendance/supervisor" class="d-flex gap-2">
+                    <input type="hidden" name="status" value="{{ $activeStatus }}">
+
+                    <select name="student" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">{{ __('attendance.all_my_students') }}</option>
+                        @foreach($studentNames ?? [] as $placementId => $name)
+                            <option value="{{ $placementId }}" @selected(($selectedPlacement ?? null) == $placementId)>{{ $name }}</option>
+                        @endforeach
                     </select>
-                    <select class="form-select form-select-sm">
-                        <option>{{ __('attendance.week_filter') }}</option>
+
+                    <select name="week" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">{{ __('attendance.all_weeks') }}</option>
+                        <option value="this" @selected(($week ?? null) === 'this')>{{ __('attendance.this_week') }}</option>
+                        <option value="last" @selected(($week ?? null) === 'last')>{{ __('attendance.last_week') }}</option>
                     </select>
-                </div>
+                </form>
             </div>
 
             <table class="table align-middle">
@@ -49,7 +66,7 @@
                 <tbody>
                     @forelse($attendances ?? [] as $attendance)
                         <tr>
-                            <td>#{{ $attendance->placement_id }}</td> {{-- TEMPORARY: real student name needs Auth and Placements API, not built yet --}}
+                            <td>{{ $studentNames[$attendance->placement_id] ?? '#' . $attendance->placement_id }}</td>
                             <td>{{ $attendance->date }}</td>
                             <td>{{ $attendance->check_in }}</td>
                             <td>{{ $attendance->check_out }}</td>

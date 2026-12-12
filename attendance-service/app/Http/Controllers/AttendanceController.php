@@ -184,18 +184,59 @@ class AttendanceController extends Controller
         }
 
         $placementIds = null;
+        $studentNames = [];
 
+        // Jana's placement resources already carry the student's name
+        // (PlacementResource::student_name), so we fetch them anyway to
+        // show "Sara Khan" instead of a bare placement id in the table.
         if ($role === 'supervisor') {
             $placements = Http::withToken(session('token'))
                 ->get(config('services.auth_placements.url') . '/api/supervisors/' . session('user')['id'] . '/placements');
 
-            $body = $placements->json();
-            $placementIds = collect($body['data'] ?? $body)->pluck('id');
+            $rows = collect($placements->json('data') ?? $placements->json());
+            $placementIds = $rows->pluck('id');
+            $studentNames = $rows->pluck('student_name', 'id');
+        } else {
+            // Coordinator: no placement filter (sees everyone), but still
+            // needs every active placement's name for the same table.
+            $placements = Http::withToken(session('token'))
+                ->get(config('services.auth_placements.url') . '/api/placements');
+
+            $rows = collect($placements->json('data') ?? $placements->json());
+            $studentNames = $rows->pluck('student_name', 'id');
         }
 
-        $baseQuery = fn () => $placementIds === null
-            ? Attendance::query()
-            : Attendance::whereIn('placement_id', $placementIds);
+        // Student + week filters for the two dropdowns above the table.
+        // "student" is a placement_id (the dropdown is keyed by placement,
+        // same as everywhere else in this service); "week" is relative to
+        // today rather than a fixed calendar week, so it stays meaningful
+        // without a separate list of which weeks have data.
+        $selectedPlacement = $request->query('student');
+        $week = $request->query('week');
+
+        $baseQuery = function () use ($placementIds, $selectedPlacement, $week) {
+            $query = $placementIds === null
+                ? Attendance::query()
+                : Attendance::whereIn('placement_id', $placementIds);
+
+            if ($selectedPlacement) {
+                $query->where('placement_id', $selectedPlacement);
+            }
+
+            if ($week === 'this') {
+                $query->whereBetween('date', [
+                    Carbon::now()->startOfWeek(Carbon::SUNDAY)->toDateString(),
+                    Carbon::now()->endOfWeek(Carbon::SATURDAY)->toDateString(),
+                ]);
+            } elseif ($week === 'last') {
+                $query->whereBetween('date', [
+                    Carbon::now()->subWeek()->startOfWeek(Carbon::SUNDAY)->toDateString(),
+                    Carbon::now()->subWeek()->endOfWeek(Carbon::SATURDAY)->toDateString(),
+                ]);
+            }
+
+            return $query;
+        };
 
         $attendances = $baseQuery()
             ->where('status', $activeStatus)
@@ -209,6 +250,9 @@ class AttendanceController extends Controller
             'attendances' => $attendances,
             'activeStatus' => $activeStatus,
             'editId' => $request->query('edit'),
+            'studentNames' => $studentNames,
+            'selectedPlacement' => $selectedPlacement,
+            'week' => $week,
         ]);
     }
 

@@ -1,9 +1,35 @@
 @extends('layouts.app')
 
-@section('role', 'Coordinator')
-@section('title', 'Training overview')
+@section('role', __('dash.coordinator'))
+@section('title', __('dash.training_overview'))
+
+@section('sidebar')
+    @include('partials.sidemenu')
+@endsection
+
+@section('actions')
+    <button type="button" class="btn-accent px-3">{{ __('dash.new_placement') }}</button>
+@endsection
 
 @section('content')
+    @if (session('ok'))
+        <div class="alert alert-success py-2">{{ session('ok') }}</div>
+    @endif
+
+    @if (session('error'))
+        <div class="alert alert-danger py-2">{{ session('error') }}</div>
+    @endif
+
+    <p class="mb-3 d-flex flex-wrap gap-3" style="font-size: 13px;">
+        @foreach ($stats['services'] as $service)
+            <span>
+                <span class="{{ $service['live'] ? 'badge-ok' : 'badge-pending' }}">
+                    ● {{ $service['live'] ? __('dash.live') : __('dash.offline') }}
+                </span>
+                <span class="text-muted-2">{{ $service['name'] }}</span>
+            </span>
+        @endforeach
+    </p>
 
     {{-- KPI cards --}}
     <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
@@ -11,10 +37,9 @@
             <div class="col">
                 <div class="card h-100">
                     <div class="card-body">
-                        <p class="text-muted-2 mb-1" style="font-size: 14px;">{{ $kpi['label'] }}</p>
-                        <p class="num fw-bold mb-1" style="font-size: 32px;">{{ $kpi['value'] }}</p>
-                        <p class="mb-0 fw-semibold text-{{ $kpi['color'] === 'muted' ? 'muted-2' : $kpi['color'] }}"
-                           style="font-size: 13px;">{{ $kpi['note'] }}</p>
+                        <p class="kpi-label mb-1">{{ $kpi['label'] }}</p>
+                        <p class="kpi-value mb-1">{{ $kpi['value'] }}</p>
+                        <p class="kpi-note mb-0 {{ $kpi['class'] }}">{{ $kpi['note'] }}</p>
                     </div>
                 </div>
             </div>
@@ -27,14 +52,13 @@
         <div class="col-lg-6">
             <div class="card h-100">
                 <div class="card-body">
-                    <h2 class="mb-3" style="font-size: 17px;">Students per company</h2>
+                    <h2 class="mb-3">{{ __('dash.students_per_company') }}</h2>
 
                     @foreach ($stats['companies'] as $company)
                         <div class="d-flex align-items-center gap-2 mb-2" style="font-size: 14px;">
                             <span style="width: 120px;">{{ $company['name'] }}</span>
-                            <span class="flex-fill rounded" style="background: var(--track); height: 14px;">
-                                <span class="d-block rounded"
-                                      style="background: var(--accent); height: 14px; width: {{ $company['width'] }};"></span>
+                            <span class="flex-fill bar-track">
+                                <span class="d-block bar-fill" style="width: {{ $company['width'] }};"></span>
                             </span>
                             <span class="num text-end" style="width: 32px;">{{ $company['count'] }}</span>
                         </div>
@@ -46,10 +70,10 @@
         <div class="col-lg-6">
             <div class="card h-100">
                 <div class="card-body">
-                    <h2 class="mb-3" style="font-size: 17px;">Average hours logged per week</h2>
+                    <h2 class="mb-3">{{ __('dash.avg_hours_per_week') }}</h2>
 
-                    <svg viewBox="0 0 560 220" role="img"
-                         aria-label="Average weekly hours rising from 32 to 40 over 8 weeks"
+                    <svg viewBox="0 0 560 220" role="img" dir="ltr"
+                         aria-label="{{ __('dash.avg_hours_per_week') }}"
                          style="width: 100%; height: auto;">
 
                         <line x1="40" y1="190" x2="540" y2="190" stroke="#CBD5E0" stroke-width="1"></line>
@@ -80,33 +104,53 @@
     <div class="card">
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h2 class="mb-0" style="font-size: 17px;">Late weekly reports</h2>
-                <a href="#" class="fw-semibold text-decoration-none" style="font-size: 14px;">View all reports</a>
+                <h2 class="mb-0">{{ __('dash.late_weekly_reports') }}</h2>
+                <a href="#" class="fw-semibold text-decoration-none" style="font-size: 14px;">
+                    {{ __('dash.view_all_reports') }}
+                </a>
             </div>
 
             <div class="table-responsive">
-                <table class="table align-middle" style="font-size: 14px;">
+                <table class="table align-middle">
                     <thead>
-                        <tr class="text-muted-2">
-                            <th>Student</th>
-                            <th>Company</th>
-                            <th>Week</th>
-                            <th>Days late</th>
-                            <th>Action</th>
+                        <tr>
+                            <th>{{ __('dash.student') }}</th>
+                            <th>{{ __('dash.company') }}</th>
+                            <th>{{ __('dash.week') }}</th>
+                            <th>{{ __('dash.days_late') }}</th>
+                            <th>{{ __('dash.action') }}</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($stats['late'] as $row)
+                        @forelse ($stats['late'] as $row)
                             <tr>
                                 <td>{{ $row['student'] }}</td>
                                 <td>{{ $row['company'] }}</td>
                                 <td>{{ $row['week'] }}</td>
                                 <td><span class="badge-late">{{ $row['days'] }}</span></td>
                                 <td>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary">Send reminder</button>
+                                    <div class="d-flex gap-1">
+                                        <form method="POST" action="{{ route('reminders.send') }}">
+                                            @csrf
+                                            <input type="hidden" name="student" value="{{ $row['student'] }}">
+                                            <input type="hidden" name="week" value="{{ $row['week'] }}">
+                                            <input type="hidden" name="days" value="{{ $row['days'] }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">Telegram</button>
+                                        </form>
+
+                                        <a class="btn btn-sm btn-outline-secondary"
+                                           target="_blank" rel="noopener"
+                                           href="https://wa.me/?text={{ urlencode('Coop Tracker reminder — ' . $row['student'] . ': ' . $row['week'] . ' is overdue by ' . $row['days'] . '. Please submit your weekly report.') }}">
+                                            WhatsApp
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="5" class="text-muted-2">{{ __('dash.no_late_reports') }}</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

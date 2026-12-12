@@ -39,4 +39,5 @@ return [
     'role_student'      => 'Student',
     'role_supervisor'   => 'Supervisor',
     'role_coordinator'  => 'Coordinator',
+    'logout'            => 'Log out',
 ];

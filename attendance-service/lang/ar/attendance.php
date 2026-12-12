@@ -33,6 +33,7 @@ return [
     'approved_hours' => 'الساعات المعتمدة',
     'approved_days' => 'أيام الحضور المعتمدة',
     'waiting_approval' => 'بانتظار الاعتماد',
+    'check_in_btn' => 'تسجيل الحضور',
     'check_out_btn' => 'تسجيل الانصراف',
     'not_checked_out' => 'لم يسجل الانصراف بعد',
     'today_complete' => 'تم تسجيل حضور اليوم',
@@ -48,6 +49,7 @@ return [
     'status_in_progress' => 'جاري العمل',
 
     'sidebar_dashboard' => 'لوحة التحكم',
+    'sidebar_logout' => 'تسجيل الخروج',
     'sidebar_my_students' => 'طلابي',
     'sidebar_attendance' => 'الحضور',
     'sidebar_my_attendance' => 'حضوري',

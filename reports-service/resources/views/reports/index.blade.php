@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('eyebrow', __('reports.role_'.session('user.role')).' · [Company name]')
+@section('eyebrow', __('reports.role_'.session('user.role')) . (session('user.company_name') ? ' · ' . session('user.company_name') : ''))
 @section('title', __('reports.weekly_reports'))
 
 @section('content')

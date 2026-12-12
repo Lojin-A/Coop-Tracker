@@ -48,8 +48,17 @@
                 <a href="/supervisors" class="{{ request()->is('supervisors*') ? 'active' : '' }}">{{ __('messages.supervisors') }}</a>
             @elseif ($role === 'supervisor')
                 <a href="/placements" class="{{ request()->is('placements*') ? 'active' : '' }}">{{ __('messages.my_students') }}</a>
+                {{-- Other services: each link goes through our login so the service receives a token
+                     at its /auth/callback, then sends the user to the right page for their role --}}
+                <a href="/login?redirect={{ urlencode('http://127.0.0.1:8002/auth/callback') }}">{{ __('messages.attendance') }}</a>
+                <a href="/login?redirect={{ urlencode('http://127.0.0.1:8003/auth/callback') }}">{{ __('messages.weekly_reports') }}</a>
+                <a href="/login?redirect={{ urlencode('http://127.0.0.1:8003/auth/callback') }}">{{ __('messages.evaluations') }}</a>
             @else
                 <a href="/placements" class="{{ request()->is('placements*') ? 'active' : '' }}">{{ __('messages.my_placement') }}</a>
+                {{-- Same hand-off links for the student --}}
+                <a href="/login?redirect={{ urlencode('http://127.0.0.1:8002/auth/callback') }}">{{ __('messages.my_attendance') }}</a>
+                <a href="/login?redirect={{ urlencode('http://127.0.0.1:8003/auth/callback') }}">{{ __('messages.weekly_reports') }}</a>
+                <a href="/login?redirect={{ urlencode('http://127.0.0.1:8003/auth/callback') }}">{{ __('messages.my_evaluation') }}</a>
             @endif
         </nav>
     </aside>

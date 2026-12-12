@@ -33,10 +33,20 @@
         <p class="eyebrow mb-0">@yield('eyebrow')</p>
         <h1 class="page-title">@yield('title')</h1>
       </div>
-      <div class="lang-switch">
-        <a href="/lang/en" class="{{ app()->getLocale() == 'en' ? 'active' : '' }}">EN</a>
-        <span class="text-muted mx-1">|</span>
-        <a href="/lang/ar" class="{{ app()->getLocale() == 'ar' ? 'active' : '' }}">العربية</a>
+        <div class="d-flex align-items-center gap-3">
+        <div class="lang-switch">
+          <a href="/lang/en" class="{{ app()->getLocale() == 'en' ? 'active' : '' }}">EN</a>
+          <span class="text-muted mx-1">|</span>
+          <a href="/lang/ar" class="{{ app()->getLocale() == 'ar' ? 'active' : '' }}">العربية</a>
+        </div>
+
+        @if (session('user'))
+          <span class="small text-muted">{{ session('user.name') }}</span>
+          <form method="POST" action="/logout" class="m-0">
+            @csrf
+            <button type="submit" class="btn btn-sm btn-outline-secondary">{{ __('reports.logout') }}</button>
+          </form>
+        @endif
       </div>
     </header>
 

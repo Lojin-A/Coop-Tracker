@@ -15,16 +15,16 @@ class LoginController extends Controller
 
     public function __construct()
     {
-        $this->middleware('guest')->except(['logout', 'showLoginForm', 'ssoLogout']);
+        $this->middleware('guest')->except(['logout', 'showLoginForm', 'logoutFromService']);
         $this->middleware('auth')->only('logout');
     }
 
     // Logout for the other services (attendance, dashboard, ...).
     // They cannot clear this service's session cookie themselves, so they send
-    // the browser here: GET /sso/logout?redirect=http://127.0.0.1:8002/...
+    // the browser here: GET /logout?redirect=http://127.0.0.1:8002/...
     // Without this, the login page sees the old session and sends the user
     // straight back with a new token, so logout looks like it does nothing.
-    public function ssoLogout(Request $request)
+    public function logoutFromService(Request $request)
     {
         if (Auth::check()) {
             Auth::user()->tokens()->delete();   // revoke all Sanctum tokens
@@ -74,10 +74,12 @@ class LoginController extends Controller
         }
     }
 
-    private function allowedRedirect($url)
+        private function allowedRedirect($url)
     {
         return $url && (str_starts_with($url, 'http://127.0.0.1:')
-                     || str_starts_with($url, 'http://localhost:'));
+                     || str_starts_with($url, 'http://localhost:')
+                     || str_starts_with($url, 'http://192.168.')
+                     || str_starts_with($url, 'http://10.'));
     }
 
     private function sendBackWithToken($url)

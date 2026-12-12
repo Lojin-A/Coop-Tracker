@@ -13,6 +13,7 @@
         <table class="table align-middle mb-0">
             <thead>
                 <tr>
+                    <th scope="col">#</th>
                     <th scope="col">{{ __('messages.name') }}</th>
                     <th scope="col">{{ __('messages.email') }}</th>
                     <th scope="col">{{ __('messages.students') }}</th>
@@ -21,12 +22,13 @@
             <tbody>
                 @forelse ($supervisors as $supervisor)
                     <tr>
+                        <td class="num">{{ $loop->iteration }}</td>
                         <td>{{ $supervisor->name }}</td>
                         <td><bdi>{{ $supervisor->email }}</bdi></td>
                         <td class="num">{{ $supervisor->supervised_placements_count }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="3" class="text-center text-muted-2 py-4">{{ __('messages.no_supervisors') }}</td></tr>
+                    <tr><td colspan="4" class="text-center text-muted-2 py-4">{{ __('messages.no_supervisors') }}</td></tr>
                 @endforelse
             </tbody>
         </table>

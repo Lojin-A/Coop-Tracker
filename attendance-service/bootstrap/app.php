@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'auth.token' => VerifyAuthToken::class,
             'role' => \App\Http\Middleware\EnsureRole::class,
+            'web.session' => \App\Http\Middleware\RequireWebSession::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
            'locale' => \App\Http\Middleware\SetLocale::class,
            'logged.in' => \App\Http\Middleware\EnsureLoggedIn::class,
+           'auth.token' => \App\Http\Middleware\VerifyAuthToken::class,
 
         ]);
     })

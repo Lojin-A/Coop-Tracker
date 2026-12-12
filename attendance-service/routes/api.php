@@ -18,12 +18,19 @@ Route::middleware('auth.token')->group(function () {
         Route::put('/attendance/{id}', [AttendanceController::class, 'updateStatus']);
     });
 
-    // Supervisor + coordinator: read access to a placement's records/hours,
+    // Supervisor + coordinator: read access to a placement's records,
     // and overall pending/weekly stats.
     Route::middleware('role:supervisor,coordinator')->group(function () {
         Route::get('/placements/{id}/attendance', [AttendanceController::class, 'forPlacement']);
-        Route::get('/placements/{id}/hours', [AttendanceController::class, 'hoursForPlacement']);
         Route::get('/stats/attendance', [AttendanceController::class, 'stats']);
+    });
+
+    // Student + supervisor + coordinator: a placement's hours summary. The
+    // PWA needs this for a student to see their own hours, so students are
+    // allowed too — hoursForPlacement() itself checks a student can only
+    // ever request their own placement_id, not anyone else's.
+    Route::middleware('role:student,supervisor,coordinator')->group(function () {
+        Route::get('/placements/{id}/hours', [AttendanceController::class, 'hoursForPlacement']);
     });
 
     // Coordinator-only: batch hours summary for Shahad's dashboard, so it

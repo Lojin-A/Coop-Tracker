@@ -2,7 +2,7 @@
 // still loads when offline. It does NOT cache API responses — attendance
 // data always comes fresh from the network, since offline check-in/out
 // would need a sync queue, which isn't something the course has covered.
-const CACHE_NAME = "attendance-shell-v1";
+const CACHE_NAME = "attendance-shell-v2";
 const SHELL_FILES = [
   "./index.html",
   "./css/style.css",
@@ -13,6 +13,10 @@ const SHELL_FILES = [
 ];
 
 self.addEventListener("install", (event) => {
+  // Take over immediately instead of waiting for every open tab/window to
+  // close first — otherwise a code update doesn't actually apply until the
+  // installed app has been fully closed and reopened, sometimes twice.
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_FILES))
   );
@@ -20,11 +24,14 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      )
-    )
+    Promise.all([
+      caches.keys().then((keys) =>
+        Promise.all(
+          keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+        )
+      ),
+      self.clients.claim(),
+    ])
   );
 });
 

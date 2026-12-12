@@ -3,7 +3,7 @@
 @section('title', __('attendance.approvals_title'))
 
 @section('sidebar-links')
-    <li class="nav-item"><a class="nav-link" href="#">{{ __('attendance.sidebar_my_students') }}</a></li>
+    <li class="nav-item"><a class="nav-link" href="{{ config('services.auth_placements.url') }}/placements">{{ __('attendance.sidebar_my_students') }}</a></li>
     <li class="nav-item"><a class="nav-link active" href="#">{{ __('attendance.sidebar_attendance') }}</a></li>
     <li class="nav-item"><a class="nav-link" href="{{ config('services.reports_evaluation.url') }}/auth/callback?token={{ session('token') }}">{{ __('attendance.sidebar_weekly_reports') }}</a></li>
     <li class="nav-item"><a class="nav-link" href="{{ config('services.reports_evaluation.url') }}/auth/callback?token={{ session('token') }}">{{ __('attendance.sidebar_evaluations') }}</a></li>

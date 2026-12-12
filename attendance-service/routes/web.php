@@ -48,7 +48,7 @@ Route::get('/logout', function () {
     session()->flush();
 
     return redirect(
-        config('services.auth_placements.url') . '/sso/logout?redirect=' . url('/auth/callback')
+        config('services.auth_placements.url') . '/logout?redirect=' . url('/auth/callback')
     );
 });
 

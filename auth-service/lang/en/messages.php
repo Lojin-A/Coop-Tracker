@@ -101,4 +101,5 @@ return [
     'add_supervisor_title' => 'Add supervisor',
     'no_supervisors'       => 'No supervisors yet.',
     'supervisor_created'   => 'Supervisor account created.',
+    'attendance'           => 'Attendance',
 ];

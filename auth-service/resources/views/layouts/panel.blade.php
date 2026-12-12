@@ -48,6 +48,8 @@
                 <a href="/supervisors" class="{{ request()->is('supervisors*') ? 'active' : '' }}">{{ __('messages.supervisors') }}</a>
             @elseif ($role === 'supervisor')
                 <a href="/placements" class="{{ request()->is('placements*') ? 'active' : '' }}">{{ __('messages.my_students') }}</a>
+                {{-- Attendance page (Lojain's service): goes through our login so it receives a token --}}
+                <a href="/login?redirect={{ urlencode('http://127.0.0.1:8002/attendance/supervisor') }}">{{ __('messages.attendance') }}</a>
             @else
                 <a href="/placements" class="{{ request()->is('placements*') ? 'active' : '' }}">{{ __('messages.my_placement') }}</a>
             @endif

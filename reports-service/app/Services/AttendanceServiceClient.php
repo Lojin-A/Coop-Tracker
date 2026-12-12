@@ -13,9 +13,9 @@ use Illuminate\Support\Facades\Log;
 class AttendanceServiceClient
 {
     /** GET /api/placements/{id}/hours -> approved_hours (approved records only) */
-    public function approvedHours(int $placementId): ?float
+    public function approvedHours(int $placementId, ?string $token = null): ?float
     {
-        $token = session('token');
+        $token = $token ?? session('token');
         if (! $token) {
             return null;
         }

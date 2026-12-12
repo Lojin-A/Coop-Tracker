@@ -28,6 +28,9 @@ Auth::routes(['reset' => false, 'verify' => false]);
 // a POST with our CSRF token, so they send the browser here with a normal link
 Route::get('/logout', [\App\Http\Controllers\Auth\LoginController::class, 'logoutFromService'])->name('logout.get');
 
+// Same logout under the name the attendance service calls (/sso/logout)
+Route::get('/sso/logout', [\App\Http\Controllers\Auth\LoginController::class, 'logoutFromService']);
+
 // Coordinator only. Defined first so /placements/create is not read as /placements/{placement}
 Route::middleware(['auth', 'role:coordinator'])->group(function () {
     Route::resource('companies', CompanyController::class)->except('show');

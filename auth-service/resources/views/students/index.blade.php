@@ -34,6 +34,7 @@
         <table class="table align-middle mb-0">
             <thead>
                 <tr>
+                    <th scope="col">#</th>
                     <th scope="col">{{ __('messages.name') }}</th>
                     <th scope="col">{{ __('messages.email') }}</th>
                     <th scope="col">{{ __('messages.company') }}</th>
@@ -45,6 +46,7 @@
             <tbody>
                 @forelse ($students as $student)
                     <tr>
+                        <td class="num">{{ $loop->iteration }}</td>
                         <td>{{ $student->name }}</td>
                         <td><bdi>{{ $student->email }}</bdi></td>
                         <td>{{ $student->placement?->company->name ?? '-' }}</td>
@@ -66,7 +68,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="text-center text-muted-2 py-4">{{ __('messages.no_students') }}</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted-2 py-4">{{ __('messages.no_students') }}</td></tr>
                 @endforelse
             </tbody>
         </table>

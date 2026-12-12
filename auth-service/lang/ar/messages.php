@@ -102,4 +102,9 @@ return [
     'no_supervisors'       => 'لا يوجد مشرفون بعد.',
     'supervisor_created'   => 'تم إنشاء حساب المشرف.',
     'attendance'           => 'الحضور',
+    'my_attendance'        => 'حضوري',
+    'weekly_reports'       => 'التقارير الأسبوعية',
+    'evaluations'          => 'التقييمات',
+    'my_evaluation'        => 'تقييمي',
+    'company_full'         => 'هذه الشركة لا يوجد بها مقاعد متاحة.',
 ];

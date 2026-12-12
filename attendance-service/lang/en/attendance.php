@@ -29,6 +29,9 @@ return [
     'student_filter' => 'Student',
     'all_my_students' => 'All my students',
     'week_filter' => 'Week',
+    'all_weeks' => 'All weeks',
+    'this_week' => 'This week',
+    'last_week' => 'Last week',
 
     'approved_hours' => 'Approved hours',
     'approved_days' => 'Approved days',

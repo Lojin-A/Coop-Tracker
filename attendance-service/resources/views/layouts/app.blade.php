@@ -37,12 +37,16 @@
             <div class="d-flex align-items-center gap-3">
                 @if(session('user'))
                     <span class="text-muted">{{ session('user')['name'] }}</span>
-                    <a href="/logout" class="link-secondary text-decoration-none">{{ __('attendance.sidebar_logout') }}</a>
-                    <span class="text-muted">|</span>
                 @endif
-                <a href="{{ route('lang.switch', 'en') }}" class="link-secondary text-decoration-none">EN</a>
-                <span class="text-muted">|</span>
-                <a href="{{ route('lang.switch', 'ar') }}" class="link-secondary text-decoration-none">العربية</a>
+                <a href="{{ route('lang.switch', app()->getLocale() === 'ar' ? 'en' : 'ar') }}"
+                   class="btn-quiet px-3 text-decoration-none d-inline-flex align-items-center">
+                    {{ app()->getLocale() === 'ar' ? 'EN' : 'العربية' }}
+                </a>
+                @if(session('user'))
+                    <a href="/logout" class="btn-quiet px-3 text-decoration-none d-inline-flex align-items-center">
+                        {{ __('attendance.sidebar_logout') }}
+                    </a>
+                @endif
             </div>
         </div>
         @yield('content')

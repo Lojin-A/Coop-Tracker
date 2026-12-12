@@ -29,6 +29,9 @@ return [
     'student_filter' => 'الطالب',
     'all_my_students' => 'جميع طلابي',
     'week_filter' => 'الأسبوع',
+    'all_weeks' => 'كل الأسابيع',
+    'this_week' => 'هذا الأسبوع',
+    'last_week' => 'الأسبوع الماضي',
 
     'approved_hours' => 'الساعات المعتمدة',
     'approved_days' => 'أيام الحضور المعتمدة',

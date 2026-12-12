@@ -3,8 +3,6 @@
 @section('title', __('messages.edit_placement'))
 
 @section('content')
-<h1 class="page-title">{{ __('messages.edit_placement') }}</h1>
-
 <div class="card">
     <div class="card-body">
         <form method="POST" action="{{ route('placements.update', $placement) }}">

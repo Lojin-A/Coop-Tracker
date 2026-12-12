@@ -3,8 +3,6 @@
 @section('title', __('messages.new_placement_title'))
 
 @section('content')
-<h1 class="page-title">{{ __('messages.new_placement_title') }}</h1>
-
 <div class="card">
     <div class="card-body">
         <form method="POST" action="{{ route('placements.store') }}">

@@ -8,7 +8,7 @@
     <link rel="icon" href="{{ asset('images/logo.png') }}">
 
     {{-- Load the RTL build of Bootstrap when the locale is Arabic --}}
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap{{ app()->getLocale() === 'ar' ? '.rtl' : '' }}.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap{{ app()->getLocale() === 'ar' ? '.rtl' : '' }}.min.css" rel="stylesheet">
 
     {{-- Arabic font used by the shared theme in RTL mode --}}
     @if (app()->getLocale() === 'ar')
@@ -17,10 +17,6 @@
 
     {{-- Shared team theme: must be loaded after Bootstrap so it overrides it --}}
     <link href="{{ asset('css/coop.css') }}" rel="stylesheet">
-    <style>
-        /* Show the logo in its original colours instead of forcing it white */
-        .sidebar-logo img { filter: none; height: 40px; width: auto; }
-    </style>
 </head>
 <body>
 {{-- Accessibility: lets keyboard users jump straight to the main content --}}
@@ -33,9 +29,10 @@
 
     {{-- Sidebar: menu items depend on the user's role --}}
     <aside class="sidebar">
-        <div class="sidebar-logo d-flex align-items-center gap-2 mb-4">
-            <img src="{{ asset('images/logo.png') }}" alt="Coop Tracker logo">
-            <strong class="text-white">Coop Tracker</strong>
+        {{-- Same logo block as the dashboard service --}}
+        <div class="d-flex align-items-center gap-2 px-2 pb-4">
+            <img src="{{ asset('images/logo.png') }}" alt="" width="40" height="40">
+            <span class="fw-bold" style="font-size: 17px;">Coop Tracker</span>
         </div>
 
         @php
@@ -74,32 +71,34 @@
     </aside>
 
     <main id="main" class="main">
-        {{-- Top row: user name and role on one side, language switcher and logout on the other --}}
-        <div class="d-flex justify-content-between align-items-start">
+        {{-- Header like the dashboard service: role · name and page title on one side,
+             page actions, language switcher and logout on the other --}}
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>
-                {{-- Same header as the dashboard service: role and name on one line --}}
                 <p class="eyebrow mb-1">{{ __('messages.role_' . $role) }} · {{ auth()->user()->name }}</p>
+                <h1 class="fw-bold mb-0" style="font-size: 28px;">@yield('title')</h1>
             </div>
 
-            <div class="d-flex align-items-center gap-3">
-                {{-- One button that switches to the other language, like the dashboard service --}}
-                <a href="/lang/{{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}"
-                   class="btn btn-quiet btn-sm">{{ app()->getLocale() === 'ar' ? 'EN' : 'العربية' }}</a>
+            <div class="d-flex gap-2 align-items-center">
+                @yield('actions')
+
+                <a class="btn-quiet px-3 text-decoration-none d-inline-flex align-items-center"
+                   href="/lang/{{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}">{{ app()->getLocale() === 'ar' ? 'EN' : 'العربية' }}</a>
 
                 {{-- Logout must be a POST form with a CSRF token --}}
-                <form method="POST" action="{{ route('logout') }}">
+                <form method="POST" action="{{ route('logout') }}" class="m-0">
                     @csrf
-                    <button type="submit" class="btn btn-quiet btn-sm">{{ __('messages.logout') }}</button>
+                    <button type="submit" class="btn-quiet px-3">{{ __('messages.logout') }}</button>
                 </form>
             </div>
         </div>
 
         {{-- Flash messages set by the controllers --}}
         @if (session('success'))
-            <div class="alert alert-success mt-3">{{ __(session('success')) }}</div>
+            <div class="alert alert-success py-2">{{ __(session('success')) }}</div>
         @endif
         @if (session('error'))
-            <div class="alert alert-danger mt-3">{{ __(session('error')) }}</div>
+            <div class="alert alert-danger py-2">{{ __(session('error')) }}</div>
         @endif
 
         @yield('content')

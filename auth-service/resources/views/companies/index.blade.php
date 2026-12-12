@@ -2,12 +2,11 @@
 
 @section('title', __('messages.companies'))
 
-@section('content')
-<div class="d-flex justify-content-between align-items-center">
-    <h1 class="page-title">{{ __('messages.companies') }}</h1>
-    <a href="{{ route('companies.create') }}" class="btn btn-accent px-4 d-inline-flex align-items-center">{{ __('messages.add_company') }}</a>
-</div>
+@section('actions')
+    <a href="{{ route('companies.create') }}" class="btn-accent px-3 text-decoration-none d-inline-flex align-items-center">{{ __('messages.add_company') }}</a>
+@endsection
 
+@section('content')
 <div class="card">
     <div class="table-responsive">
         <table class="table align-middle mb-0">

@@ -3,8 +3,6 @@
 @section('title', __('messages.add_company_title'))
 
 @section('content')
-<h1 class="page-title">{{ __('messages.add_company_title') }}</h1>
-
 <div class="card">
     <div class="card-body">
         <form method="POST" action="{{ route('companies.store') }}">

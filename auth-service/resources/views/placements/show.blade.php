@@ -3,8 +3,6 @@
 @section('title', __('messages.placement_details'))
 
 @section('content')
-<h1 class="page-title">{{ __('messages.placement_details') }}</h1>
-
 <div class="card">
     <div class="card-body">
         <dl class="row mb-0">

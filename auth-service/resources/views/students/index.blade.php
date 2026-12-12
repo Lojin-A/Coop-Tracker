@@ -3,8 +3,6 @@
 @section('title', __('messages.students'))
 
 @section('content')
-<h1 class="page-title">{{ __('messages.students') }}</h1>
-
 @php $placedCount = $students->filter(fn ($s) => $s->placement)->count(); @endphp
 
 {{-- Summary cards --}}

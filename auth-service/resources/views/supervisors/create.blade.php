@@ -3,8 +3,6 @@
 @section('title', __('messages.add_supervisor_title'))
 
 @section('content')
-<h1 class="page-title">{{ __('messages.add_supervisor_title') }}</h1>
-
 <div class="card">
     <div class="card-body">
         <form method="POST" action="{{ route('supervisors.store') }}">

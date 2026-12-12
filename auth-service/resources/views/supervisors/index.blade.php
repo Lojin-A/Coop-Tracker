@@ -2,12 +2,11 @@
 
 @section('title', __('messages.supervisors'))
 
-@section('content')
-<div class="d-flex justify-content-between align-items-center">
-    <h1 class="page-title">{{ __('messages.supervisors') }}</h1>
-    <a href="{{ route('supervisors.create') }}" class="btn btn-accent px-4 d-inline-flex align-items-center">{{ __('messages.add_supervisor') }}</a>
-</div>
+@section('actions')
+    <a href="{{ route('supervisors.create') }}" class="btn-accent px-3 text-decoration-none d-inline-flex align-items-center">{{ __('messages.add_supervisor') }}</a>
+@endsection
 
+@section('content')
 <div class="card">
     <div class="table-responsive">
         <table class="table align-middle mb-0">

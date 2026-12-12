@@ -1,6 +1,12 @@
 @extends('layouts.panel')
 
-@section('title', __('messages.placements'))
+@section('title', auth()->user()->role === 'student' ? __('messages.my_placement') : __('messages.placements'))
+
+@section('actions')
+    @if (auth()->user()->role === 'coordinator')
+        <a href="{{ route('placements.create') }}" class="btn-accent px-3 text-decoration-none d-inline-flex align-items-center">{{ __('messages.new_placement') }}</a>
+    @endif
+@endsection
 
 @section('content')
 @php
@@ -8,12 +14,6 @@
     $isStudent = auth()->user()->role === 'student';
 @endphp
 
-<div class="d-flex justify-content-between align-items-center">
-    <h1 class="page-title">{{ $isStudent ? __('messages.my_placement') : __('messages.placements') }}</h1>
-    @if ($isCoordinator)
-        <a href="{{ route('placements.create') }}" class="btn btn-accent px-4 d-inline-flex align-items-center">{{ __('messages.new_placement') }}</a>
-    @endif
-</div>
 
 @if ($isStudent && $placements->isEmpty())
     {{-- A student who has not been assigned yet sees a friendly message instead of an empty table --}}

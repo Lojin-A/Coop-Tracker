@@ -21,7 +21,33 @@
       <img src="{{ asset('images/logo-mark-light.png') }}" alt="">
       <span>Coop Tracker</span>
     </a>
+    @php
+      $role  = session('user.role');
+      $token = urlencode(session('token') ?? '');
+      $auth  = config('services.auth_service.url');        // Jana (8001)
+      $att   = config('services.attendance_service.url');  // Lojin (8002)
+      $dash  = config('services.dashboard_service.url');   // Shahad (8000)
+    @endphp
     <nav class="nav flex-column">
+      @if ($role)
+        {{-- Teammates' pages: same hand-off pattern as Lojin's sidebar --}}
+        <a class="nav-link" href="{{ $dash }}/auth/callback?token={{ $token }}">{{ __('reports.dashboard') }}</a>
+
+        @if ($role === 'coordinator')
+          <a class="nav-link" href="{{ $auth }}/companies">{{ __('reports.companies') }}</a>
+          <a class="nav-link" href="{{ $auth }}/placements">{{ __('reports.placements') }}</a>
+          <a class="nav-link" href="{{ $auth }}/students">{{ __('reports.students') }}</a>
+          <a class="nav-link" href="{{ $auth }}/supervisors">{{ __('reports.supervisors') }}</a>
+        @elseif ($role === 'supervisor')
+          <a class="nav-link" href="{{ $auth }}/placements">{{ __('reports.my_students') }}</a>
+          <a class="nav-link" href="{{ $att }}/auth/callback?token={{ $token }}">{{ __('reports.attendance') }}</a>
+        @else
+          <a class="nav-link" href="{{ $auth }}/placements">{{ __('reports.my_placement') }}</a>
+          <a class="nav-link" href="{{ $att }}/auth/callback?token={{ $token }}">{{ __('reports.attendance') }}</a>
+        @endif
+      @endif
+
+      {{-- My pages --}}
       <a class="nav-link {{ ($page ?? '') == 'reports' ? 'active' : '' }}" href="/reports">{{ __('reports.weekly_reports') }}</a>
       <a class="nav-link {{ ($page ?? '') == 'evaluations' ? 'active' : '' }}" href="/evaluations">{{ __('reports.evaluations') }}</a>
     </nav>

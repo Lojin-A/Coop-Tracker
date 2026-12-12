@@ -32,3 +32,6 @@
 .badge-soft.success   { background: #def3ea; color: #1d7a52; }
 .badge-soft.danger    { background: #fde4e4; color: #b42318; }
 .badge-soft.secondary { background: #eceff3; color: #56606b; }
+
+/* Keep the logo's own colours like Jana's and Lojin's services */
+.sidebar-logo img { filter: none; }

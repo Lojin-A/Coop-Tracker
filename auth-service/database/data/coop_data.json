@@ -484,6 +484,16 @@
       "student_number": "441500817",
       "phone": "966564845211",
       "telegram_chat_id": "1912932995"
+    },
+    {
+      "id": 43,
+      "name": "Jana Alsahafi",
+      "email": "janas@gmail.com",
+      "role": "student",
+      "company_id": null,
+      "student_number": "441500824",
+      "phone": null,
+      "telegram_chat_id": "1924184650"
     }
   ],
   "placements": [
@@ -805,6 +815,16 @@
       "start_date": "2026-11-01",
       "end_date": "2027-01-10",
       "required_weeks": 10,
+      "status": "active"
+    },
+    {
+      "id": 33,
+      "student_id": 43,
+      "company_id": 1,
+      "supervisor_id": 3,
+      "start_date": "2026-11-01",
+      "end_date": "2027-01-24",
+      "required_weeks": 12,
       "status": "active"
     }
   ]

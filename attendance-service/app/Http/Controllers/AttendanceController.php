@@ -173,8 +173,6 @@ class AttendanceController extends Controller
     // everyone — full read access, same as the API).
     public function supervisorView(Request $request)
     {
-        app()->setLocale(session('locale', 'en'));
-
         $role = session('user')['role'] ?? null;
         abort_unless(in_array($role, ['supervisor', 'coordinator']), 403);
 
@@ -317,8 +315,6 @@ class AttendanceController extends Controller
     // real logged-in session (set by /auth/callback), never from the URL.
     public function studentView(Request $request)
     {
-        app()->setLocale(session('locale', 'en'));
-
         abort_unless((session('user')['role'] ?? null) === 'student', 403);
 
         $placementId = session('user')['placement_id'];

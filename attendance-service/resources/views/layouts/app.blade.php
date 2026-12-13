@@ -16,6 +16,16 @@
            own color instead, so this cancels just that one filter — the
            shared coop.css file itself is left untouched. */
         .sidebar-logo img { filter: none; }
+
+        /* Bootstrap primary button in the team colors (matches Raneem's
+           reports-service — same --accent/--navy variables, already
+           defined in our shared coop.css, just not used for buttons yet). */
+        .btn-primary {
+            --bs-btn-bg: var(--accent);
+            --bs-btn-border-color: var(--accent);
+            --bs-btn-hover-bg: var(--navy);
+            --bs-btn-hover-border-color: var(--navy);
+        }
     </style>
 </head>
 <body>
@@ -26,7 +36,7 @@
             <span class="fw-bold" style="color: #fff; font-size: 20px;">Coop Tracker</span>
         </div>
         <ul class="nav nav-pills flex-column gap-1">
-            <li class="nav-item"><a class="nav-link" href="{{ config('services.dashboard.url') }}/auth/callback?token={{ session('token') }}">{{ __('attendance.sidebar_dashboard') }}</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ config('services.dashboard.url') }}/auth/callback?token={{ session('token') }}&lang={{ app()->getLocale() }}">{{ __('attendance.sidebar_dashboard') }}</a></li>
             @yield('sidebar-links')
         </ul>
     </nav>

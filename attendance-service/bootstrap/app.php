@@ -19,6 +19,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\EnsureRole::class,
             'web.session' => \App\Http\Middleware\RequireWebSession::class,
         ]);
+
+        // Applies to every web request (not just the protected ones),
+        // so the language stays correct even on /login, /auth/callback, etc.
+        $middleware->web(append: [
+            \App\Http\Middleware\SetLocale::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

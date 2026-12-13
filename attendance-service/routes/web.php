@@ -72,6 +72,14 @@ Route::get('/logout', function () {
     );
 });
 
+// Local logout: clear only this service's session, then continue to the next service
+Route::get('/logout-local', function (\Illuminate\Http\Request $request) {
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect()->away($request->query('next'));
+});
+
 Route::get('/', function () {
     if (! session('token')) {
         return redirect('/login');
@@ -88,7 +96,18 @@ Route::get('/', function () {
 Route::get('/lang/{locale}', function ($locale) {
     abort_unless(in_array($locale, ['en', 'ar']), 400);
     session(['locale' => $locale]);
-    return back();
+
+    // Strip any leftover ?lang= from the page we're bouncing back to.
+    // Without this, if that page was reached via a cross-service link
+    // carrying its own ?lang=, SetLocale would reread that stale value
+    // on this very next request and immediately undo the toggle.
+    $previous = url()->previous();
+    $parts = parse_url($previous);
+    parse_str($parts['query'] ?? '', $query);
+    unset($query['lang']);
+    $clean = ($parts['path'] ?? '/') . (count($query) ? '?' . http_build_query($query) : '');
+
+    return redirect($clean);
 })->name('lang.switch');
 
 // Everything below here requires a real, verified session (see

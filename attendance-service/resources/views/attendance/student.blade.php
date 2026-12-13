@@ -4,8 +4,8 @@
 
 @section('sidebar-links')
     <li class="nav-item"><a class="nav-link active" href="#">{{ __('attendance.sidebar_my_attendance') }}</a></li>
-    <li class="nav-item"><a class="nav-link" href="{{ config('services.reports_evaluation.url') }}/auth/callback?token={{ session('token') }}">{{ __('attendance.sidebar_weekly_reports') }}</a></li>
-    <li class="nav-item"><a class="nav-link" href="{{ config('services.reports_evaluation.url') }}/auth/callback?token={{ session('token') }}">{{ __('attendance.sidebar_my_evaluation') }}</a></li>
+    <li class="nav-item"><a class="nav-link" href="{{ config('services.reports_evaluation.url') }}/auth/callback?token={{ session('token') }}&lang={{ app()->getLocale() }}">{{ __('attendance.sidebar_weekly_reports') }}</a></li>
+    <li class="nav-item"><a class="nav-link" href="{{ config('services.reports_evaluation.url') }}/auth/callback?token={{ session('token') }}&lang={{ app()->getLocale() }}">{{ __('attendance.sidebar_my_evaluation') }}</a></li>
 @endsection
 
 @section('content')

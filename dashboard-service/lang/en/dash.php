@@ -91,5 +91,8 @@ return [
     'approved_days'      => 'Approved days',
     'absent_days'        => 'Absent days',
     'no_reports'         => 'No reports submitted yet',
-        'days_count' => '{1} 1 day|[2,*] :count days',
+    'days_count' => '{1} 1 day|[2,*] :count days',
+        'note_new_count'  => ':n new',
+    'no_reports_wait' => 'No reports waiting for review',
+
 ];

@@ -43,8 +43,8 @@
     <div class="col-md-6 mb-3">
         <label for="status" class="form-label">{{ __('messages.status') }}</label>
         <select id="status" name="status" class="form-select @error('status') is-invalid @enderror" required>
-            {{-- New placement: active or on hold only. Edit: the coordinator can also complete or cancel it --}}
-            @foreach (isset($placement) ? ['active', 'on_hold', 'completed', 'cancelled'] : ['active', 'on_hold'] as $value)
+            {{-- Create and edit: a placement is active or on hold only --}}
+            @foreach (['active', 'on_hold'] as $value)
                 <option value="{{ $value }}" @selected(old('status', $placement->status ?? 'active') === $value)>{{ __('messages.status_' . $value) }}</option>
             @endforeach
         </select>

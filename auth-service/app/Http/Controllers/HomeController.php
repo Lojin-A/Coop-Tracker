@@ -9,6 +9,6 @@ class HomeController extends Controller
     // receives a token (the user is already logged in, so no form is shown).
     public function index()
     {
-        return redirect('/login?redirect=' . urlencode('http://127.0.0.1:8000/auth/callback'));
+        return redirect('/login?redirect=' . urlencode(config('services.coop.dashboard_url') . '/auth/callback?lang=' . app()->getLocale()));
     }
 }

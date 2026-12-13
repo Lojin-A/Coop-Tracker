@@ -87,6 +87,8 @@ class LoginController extends Controller
         $token = Auth::user()->createToken('web')->plainTextToken;
         $sep = str_contains($url, '?') ? '&' : '?';
 
-        return redirect()->away($url . $sep . 'token=' . $token);
+        // Also send the language the user chose on our login page. If the link already has
+        // a lang (from the other service), this one comes last, and PHP keeps the last value.
+        return redirect()->away($url . $sep . 'lang=' . app()->getLocale() . '&token=' . $token);
     }
 }

@@ -36,10 +36,11 @@
         </div>
 
         @php
-            // Each link goes through our login so the other service receives a token at its /auth/callback
-            $dashboardLink  = '/login?redirect=' . urlencode(config('services.coop.dashboard_url') . '/auth/callback');
-            $attendanceLink = '/login?redirect=' . urlencode(config('services.coop.attendance_url') . '/auth/callback');
-            $reportsLink    = '/login?redirect=' . urlencode(config('services.coop.reports_url') . '/auth/callback');
+            // Each link goes through our login so the other service receives a token at its /auth/callback,
+            // plus ?lang= so it opens in the same language the user chose here
+            $dashboardLink  = '/login?redirect=' . urlencode(config('services.coop.dashboard_url') . '/auth/callback?lang=' . app()->getLocale());
+            $attendanceLink = '/login?redirect=' . urlencode(config('services.coop.attendance_url') . '/auth/callback?lang=' . app()->getLocale());
+            $reportsLink    = '/login?redirect=' . urlencode(config('services.coop.reports_url') . '/auth/callback?lang=' . app()->getLocale());
         @endphp
 
         <nav aria-label="{{ __('messages.nav_label') }}">

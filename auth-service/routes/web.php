@@ -35,12 +35,13 @@ Route::get('/sso/logout', [\App\Http\Controllers\Auth\LoginController::class, 'l
 Route::middleware(['auth', 'role:coordinator'])->group(function () {
     Route::resource('companies', CompanyController::class)->except('show');
     Route::resource('placements', PlacementController::class)->except(['index', 'show']);
-    Route::get('/students', [StudentController::class, 'index']);
     Route::resource('supervisors', SupervisorController::class)->only(['index', 'create', 'store']);
 });
 
 // Any logged-in user; the controller and policy filter what each role sees
 Route::middleware('auth')->group(function () {
     Route::get('/home', [HomeController::class, 'index'])->name('home');
+    // Coordinator sees all students; a supervisor is sent to their own students (see StudentController)
+    Route::get('/students', [StudentController::class, 'index']);
     Route::resource('placements', PlacementController::class)->only(['index', 'show']);
 });

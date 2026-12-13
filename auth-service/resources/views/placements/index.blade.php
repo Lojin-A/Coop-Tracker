@@ -1,6 +1,6 @@
 @extends('layouts.panel')
 
-@section('title', auth()->user()->role === 'student' ? __('messages.my_placement') : __('messages.placements'))
+@section('title', match (auth()->user()->role) { 'student' => __('messages.my_placement'), 'supervisor' => __('messages.my_students'), default => __('messages.placements') })
 
 @section('actions')
     @if (auth()->user()->role === 'coordinator')

@@ -45,6 +45,9 @@ return [
         'email'    => env('AUTH_SERVICE_EMAIL'),
         'password' => env('AUTH_SERVICE_PASSWORD'),
     ],
+        'mcp' => [
+        'key' => env('MCP_API_KEY'),
+    ],
         'telegram' => [
         'token'   => env('TELEGRAM_BOT_TOKEN'),
         'chat_id' => env('TELEGRAM_CHAT_ID'),

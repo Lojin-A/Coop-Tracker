@@ -49,7 +49,8 @@
                             {{-- <bdi> keeps each date intact when the page is right-to-left --}}
                             <td><bdi>{{ $placement->start_date }}</bdi> {{ __('messages.to') }} <bdi>{{ $placement->end_date }}</bdi></td>
                             <td class="num">{{ $placement->required_weeks }}</td>
-                            <td>
+                            {{-- text-nowrap keeps two-word statuses (On hold) on one line --}}
+                            <td class="text-nowrap">
                                 {{-- Badge colour depends on the status --}}
                                 @if ($placement->status === 'active')
                                     <span class="badge-ok">{{ __('messages.status_active') }}</span>

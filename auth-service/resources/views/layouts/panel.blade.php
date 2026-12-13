@@ -86,11 +86,9 @@
                 <a class="btn-quiet px-3 text-decoration-none d-inline-flex align-items-center"
                    href="/lang/{{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}">{{ app()->getLocale() === 'ar' ? 'EN' : 'العربية' }}</a>
 
-                {{-- Logout must be a POST form with a CSRF token --}}
-                <form method="POST" action="{{ route('logout') }}" class="m-0">
-                    @csrf
-                    <button type="submit" class="btn-quiet px-3">{{ __('messages.logout') }}</button>
-                </form>
+                {{-- Logout link: goes to our GET /logout (the same route the other services use).
+                     It needs no CSRF token, so it cannot fail with 419 Page Expired --}}
+                <a href="/logout" class="btn-quiet px-3 text-decoration-none d-inline-flex align-items-center">{{ __('messages.logout') }}</a>
             </div>
         </div>
 

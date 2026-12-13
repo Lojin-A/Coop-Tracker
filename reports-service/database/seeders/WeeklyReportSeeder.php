@@ -22,6 +22,8 @@ class WeeklyReportSeeder extends Seeder
             9  => [5 => 'none'],                             // ahmed's student: week 5 missing -> late
             10 => [6 => 'draft'],                            // draft in the current week -> not late yet
             17 => [4 => 'changes_requested', 5 => 'draft'],  // ahmed's student: week 5 draft -> late
+            31 => [5 => 'none'],                             // raneem: week 5 missing -> late
+            33 => [6 => 'none'],                             // jana alsahafi: week 6 empty -> submit live
         ];
 
         $topics = [
@@ -33,7 +35,9 @@ class WeeklyReportSeeder extends Seeder
             6 => 'Prepared a short demo of my work for the department.',
         ];
 
-        for ($p = 1; $p <= 24; $p++) {
+        $placements = array_merge(range(1, 24), [31, 32, 33]);   // 24 old + 3 new (Raneem, Lojin, Jana S.)
+        foreach ($placements as $p) {
+           
             for ($w = 1; $w <= 6; $w++) {
 
                 $status = $special[$p][$w] ?? ($w <= 4 ? 'reviewed' : 'submitted');

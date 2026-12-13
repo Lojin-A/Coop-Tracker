@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Carbon\Carbon;
+
 class StatsService
 {
     public function coordinator($lateLive = null, $placementsLive = null, $placementList = null, $hoursLive = null)
@@ -109,36 +111,60 @@ class StatsService
         ];
     }
 
-    public function supervisor($live = null)
+        public function supervisor($live = null, $placements = null, $hoursMap = [], $reportsLive = null)
     {
-        $isLive  = $live !== null;
-        $pending = $live['pending_count'] ?? 9;
+        $isLive     = $live !== null;
+        $names      = [];
+        $bars       = [];
+        $endingSoon = 0;
+
+        foreach ($placements ?? [] as $placement) {
+            $names[$placement['id']] = $placement['student_name'];
+
+            $hours  = $hoursMap[$placement['id']]['approved_hours'] ?? 0;
+            $bars[] = [$placement['student_name'], round($hours)];
+
+            if (! empty($placement['end_date'])) {
+                $end = Carbon::parse($placement['end_date']);
+
+                if ($end->isFuture() && $end->lte(now()->addDays(30))) {
+                    $endingSoon++;
+                }
+            }
+        }
+
+        $reports  = [];
+        $newCount = 0;
+
+        foreach ($reportsLive ?? [] as $row) {
+            if ($row['status'] !== 'submitted') {
+                continue;
+            }
+
+            $isNew = Carbon::parse($row['submitted_at'])->gt(now()->subDays(7));
+
+            if ($isNew) {
+                $newCount++;
+            }
+
+            $reports[] = [
+                'student' => $names[$row['placement_id']] ?? ('#' . $row['placement_id']),
+                'week'    => __('dash.week') . ' ' . $row['week_no'],
+                'date'    => Carbon::parse($row['submitted_at'])->format('j M Y'),
+                'is_new'  => $isNew,
+            ];
+        }
 
         return [
-            'company' => 'SABIC',
-            'live'    => $isLive,
+            'live' => $isLive,
             'kpis' => [
-                ['label' => __('dash.kpi_my_students'),       'value' => '6',      'note' => __('dash.note_all_active'), 'class' => 'text-accent'],
-                ['label' => __('dash.kpi_pending_approvals'), 'value' => $pending, 'note' => $isLive ? __('dash.note_live_att_short') : __('dash.note_sample'), 'class' => 'text-warn'],
-                ['label' => __('dash.kpi_reports_to_review'), 'value' => '4',      'note' => __('dash.note_two_new'), 'class' => 'text-danger-2'],
-                ['label' => __('dash.kpi_evaluations_due'),   'value' => '2',      'note' => __('dash.note_end_training'), 'class' => 'text-muted-2'],
+                ['label' => __('dash.kpi_my_students'),       'value' => count($placements ?? []), 'note' => __('dash.note_live_auth'), 'class' => 'text-accent'],
+                ['label' => __('dash.kpi_pending_approvals'), 'value' => $live['pending_count'] ?? 0, 'note' => $isLive ? __('dash.note_live_att_short') : __('dash.note_sample'), 'class' => 'text-warn'],
+                ['label' => __('dash.kpi_reports_to_review'), 'value' => count($reports), 'note' => __('dash.note_new_count', ['n' => $newCount]), 'class' => 'text-danger-2'],
+                ['label' => __('dash.kpi_evaluations_due'),   'value' => $endingSoon, 'note' => __('dash.note_end_training'), 'class' => 'text-muted-2'],
             ],
-            'pending' => [
-                ['student' => 'Sara Khan',   'date' => 'Sun 4 Oct', 'in' => '07:58', 'out' => '15:02', 'hours' => '7.0'],
-                ['student' => 'Noura Ali',   'date' => 'Sun 4 Oct', 'in' => '08:10', 'out' => '15:00', 'hours' => '6.8'],
-                ['student' => 'Maha Otaibi', 'date' => 'Mon 5 Oct', 'in' => '07:55', 'out' => '14:30', 'hours' => '6.6'],
-                ['student' => 'Reem Harbi',  'date' => 'Mon 5 Oct', 'in' => '09:20', 'out' => '15:00', 'hours' => '5.7'],
-            ],
-            'students' => $this->bars([
-                ['Sara Khan', 410], ['Noura Ali', 372], ['Maha Otaibi', 340],
-                ['Reem Harbi', 296], ['Lama Zahrani', 255], ['Hind Qahtani', 188],
-            ], 640),
-            'reports' => [
-                ['student' => 'Noura Ali',    'week' => 'Week 7', 'date' => 'today, 09:12', 'is_new' => true],
-                ['student' => 'Lama Zahrani', 'week' => 'Week 7', 'date' => 'today, 08:40', 'is_new' => true],
-                ['student' => 'Sara Khan',    'week' => 'Week 7', 'date' => 'Thu 22 Oct',   'is_new' => false],
-                ['student' => 'Reem Harbi',   'week' => 'Week 6', 'date' => 'Thu 15 Oct',   'is_new' => false],
-            ],
+            'students' => $this->bars($bars, 640),
+            'reports'  => $reports,
         ];
     }
 
@@ -166,11 +192,16 @@ class StatsService
             'live'          => $hours !== null,
             'name'          => $me['name'] ?? '—',
             'company'       => $placement['company_name'] ?? '—',
+            'supervisor'    => $placement['supervisor_name'] ?? '—',
+            'start_date'    => ! empty($placement['start_date'])
+                ? Carbon::parse($placement['start_date'])->format('j M Y')
+                : '—',
             'hours'         => $approved,
             'required'      => $required,
             'percent'       => round($approved / $required * 100),
-            'end_date'      => $placement['end_date'] ?? '—',
-            'approved_days' => $hours['approved_days'] ?? 0,
+            'end_date'      => ! empty($placement['end_date'])
+                ? Carbon::parse($placement['end_date'])->format('j M Y')
+                : '—',            'approved_days' => $hours['approved_days'] ?? 0,
             'absent_days'   => $hours['absent_days'] ?? 0,
             'reports'       => array_reverse($reports),
             'next_week'     => $nextWeek,

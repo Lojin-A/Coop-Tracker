@@ -62,6 +62,10 @@ Route::get('/auth/callback', function (Request $request) {
             'company_name' => $companyName,
         ],
     ]);
+    // Keep the language the user chose in the teammate's service
+    if (in_array($request->query('lang'), ['en', 'ar'])) {
+        session(['locale' => $request->query('lang')]);
+    }
 
     return redirect()->intended('/reports');
 });
@@ -77,6 +81,15 @@ Route::post('/logout', function (Request $request) {
     return redirect()->away(
         config('services.auth_service.url') . '/sso/logout?redirect=' . urlencode($callback)
     );
+});
+
+// Local logout: clear only this service's session, then
+// continue to the next service
+Route::get('/logout-local', function (\Illuminate\Http\Request $request) {
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect()->away($request->query('next'));
 });
 
 // All my pages (logged-in users only)

@@ -11,6 +11,11 @@ class SetLocale
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // A link from a teammate's service can carry ?lang=en or ?lang=ar
+        if (in_array($request->query('lang'), ['en', 'ar'])) {
+            session(['locale' => $request->query('lang')]);
+        }
+
         App::setLocale(session('locale', 'en'));
         return $next($request);
     }

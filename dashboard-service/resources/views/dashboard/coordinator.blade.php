@@ -105,9 +105,8 @@
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h2 class="mb-0">{{ __('dash.late_weekly_reports') }}</h2>
-                <a href="#" class="fw-semibold text-decoration-none" style="font-size: 14px;">
+                <a href="{{ config('services.reports.url') }}/reports?lang={{ app()->getLocale() }}" class="fw-semibold text-decoration-none" style="font-size: 14px;">
                     {{ __('dash.view_all_reports') }}
-                </a>
             </div>
 
             <div class="table-responsive">

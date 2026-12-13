@@ -81,7 +81,7 @@ class PlacementController extends Controller
             'company_id'     => ['required', 'exists:companies,id', $this->companyHasSeat($placement)],
             'start_date'     => 'required|date',
             'required_weeks' => 'required|integer|min:1',
-            'status'         => 'required|in:active,on_hold,completed,cancelled',
+            'status'         => 'required|in:active,on_hold',
         ]);
 
         $data['end_date'] = $this->calculateEndDate($data);

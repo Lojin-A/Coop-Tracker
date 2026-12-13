@@ -103,7 +103,7 @@ button:disabled {
   margin-bottom: 0.75rem;
 }
 
-#user-bar {
+#user-bar:not(.hidden) {
   display: flex;
   align-items: center;
   justify-content: space-between;

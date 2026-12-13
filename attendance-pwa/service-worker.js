@@ -2,7 +2,7 @@
 // still loads when offline. It does NOT cache API responses — attendance
 // data always comes fresh from the network, since offline check-in/out
 // would need a sync queue, which isn't something the course has covered.
-const CACHE_NAME = "attendance-shell-v2";
+const CACHE_NAME = "attendance-shell-v7";
 const SHELL_FILES = [
   "./index.html",
   "./css/style.css",

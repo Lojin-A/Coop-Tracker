@@ -5,8 +5,10 @@
 //   using the bearer token auth-service issued.
 //
 // IMPORTANT: change these if either service runs somewhere else.
-const AUTH_BASE = "http://localhost:8001/api";
-const API_BASE = "http://localhost:8002/api";
+// const AUTH_BASE = "http://localhost:8001/api";
+// const API_BASE = "http://localhost:8002/api";
+const AUTH_BASE = "http://10.52.224.106:8001/api";
+const API_BASE = "http://10.52.224.102:8002/api";
 
 const els = {
   loginCard: document.getElementById("login-card"),
@@ -140,6 +142,7 @@ async function refreshStats(placementId) {
   // to the Reports service's weekly progress view, not here.
   const stats = await apiGet(`/placements/${placementId}/hours`);
   if (!stats.ok) return;
+  if (!getAuth()) return; // logged out while this request was still in flight
 
   els.statApproved.textContent = stats.body.approved_days;
   els.statAbsent.textContent = stats.body.absent_days;
@@ -151,6 +154,7 @@ async function refreshAttendance() {
   // it from the verified token.
   const history = await apiGet(`/attendance`);
   if (!history.ok) return;
+  if (!getAuth()) return; // logged out while this request was still in flight
 
   renderHistory(history.body);
 

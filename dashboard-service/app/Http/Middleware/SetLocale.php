@@ -14,6 +14,9 @@ class SetLocale
         if (in_array($request->query('lang'), ['en', 'ar'])) {
             $request->session()->put('locale', $request->query('lang'));
         }
+        if (in_array($request->query('lang'), ['en', 'ar'])) {
+    $request->session()->put('locale', $request->query('lang'));
+}
 
         App::setLocale($request->session()->get('locale', 'en'));
 

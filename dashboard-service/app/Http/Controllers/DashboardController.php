@@ -16,10 +16,17 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function supervisor(StatsService $stats, AttendanceApi $attendance)
+       public function supervisor(StatsService $stats, AuthApi $auth, AttendanceApi $attendance, ReportsApi $reports)
     {
+        $placements = $auth->placements();
+        $hoursMap   = [];
+
+        foreach ($placements ?? [] as $placement) {
+            $hoursMap[$placement['id']] = $attendance->hoursFor($placement['id']);
+        }
+
         return view('dashboard.supervisor', [
-            'stats' => $stats->supervisor($attendance->stats()),
+            'stats' => $stats->supervisor($attendance->stats(), $placements, $hoursMap, $reports->all()),
         ]);
     }
 

@@ -70,14 +70,17 @@ Route::middleware([
         ->middleware(\App\Http\Middleware\EnsureRole::class . ':student');
 
     Route::post('/reminders', [ReminderController::class, 'send'])->name('reminders.send');
-        Route::get('/debug', function () {
-        $r = Http::withToken(session('token'))->acceptJson()
-            ->get(config('services.auth.url') . '/api/placements');
+            
+            Route::get('/debug', function () {
+        $t = session('token');
 
         return [
-            'status' => $r->status(),
-            'body'   => $r->json(),
+            'list'   => Http::withToken($t)->acceptJson()
+                ->get(config('services.auth.url') . '/api/placements')->json('data', [])[0] ?? null,
+            'single' => Http::withToken($t)->acceptJson()
+                ->get(config('services.auth.url') . '/api/placements/1')->json(),
+            'me'     => Http::withToken($t)->acceptJson()
+                ->get(config('services.auth.url') . '/api/me')->json(),
         ];
     });
-
 });

@@ -71,6 +71,7 @@ return [
     'required_weeks'           => 'الأسابيع المطلوبة',
     'status'                   => 'الحالة',
     'status_active'            => 'نشط',
+    'status_on_hold'           => 'معلّق',
     'status_completed'         => 'مكتمل',
     'status_cancelled'         => 'ملغى',
     'start_date'               => 'تاريخ البداية',
@@ -107,4 +108,5 @@ return [
     'evaluations'          => 'التقييمات',
     'my_evaluation'        => 'تقييمي',
     'company_full'         => 'هذه الشركة لا يوجد بها مقاعد متاحة.',
+    'start_date_past'      => 'لا يمكن أن يكون تاريخ البداية في الماضي.',
 ];

@@ -42,9 +42,11 @@ class PlacementController extends Controller
             'student_id'     => ['required', Rule::exists('users', 'id')->where('role', 'student'), 'unique:placements,student_id'],
             'supervisor_id'  => ['required', Rule::exists('users', 'id')->where('role', 'supervisor')],
             'company_id'     => ['required', 'exists:companies,id', $this->companyHasSeat()],
-            'start_date'     => 'required|date',
+            'start_date'     => 'required|date|after_or_equal:today',   // no start date in the past
             'required_weeks' => 'required|integer|min:1',
-            'status'         => 'required|in:active,completed,cancelled',
+            'status'         => 'required|in:active,on_hold',            // a new placement is active or on hold
+        ], [
+            'start_date.after_or_equal' => __('messages.start_date_past'),
         ]);
 
         $data['end_date'] = $this->calculateEndDate($data);
@@ -67,7 +69,7 @@ class PlacementController extends Controller
     // Show the edit form filled with the placement's data
     public function edit(Placement $placement)
     {
-        return view('placements.edit', array_merge(['placement' => $placement], $this->formLists()));
+        return view('placements.edit', array_merge(['placement' => $placement], $this->formLists($placement)));
     }
 
     // Validate and update; a student may keep their own placement but not take another's
@@ -79,7 +81,7 @@ class PlacementController extends Controller
             'company_id'     => ['required', 'exists:companies,id', $this->companyHasSeat($placement)],
             'start_date'     => 'required|date',
             'required_weeks' => 'required|integer|min:1',
-            'status'         => 'required|in:active,completed,cancelled',
+            'status'         => 'required|in:active,on_hold,completed,cancelled',
         ]);
 
         $data['end_date'] = $this->calculateEndDate($data);
@@ -130,11 +132,22 @@ class PlacementController extends Controller
         };
     }
 
-    // Data needed by the create and edit dropdowns
-    private function formLists(): array
+    // Data needed by the create and edit dropdowns.
+    // Students: only those without a placement (when editing, also the placement's own student)
+    private function formLists(?Placement $current = null): array
     {
+        $students = User::where('role', 'student')
+            ->where(function ($q) use ($current) {
+                $q->whereDoesntHave('placement');
+                if ($current) {
+                    $q->orWhere('id', $current->student_id);
+                }
+            })
+            ->orderBy('name')
+            ->get();
+
         return [
-            'students'    => User::where('role', 'student')->get(),
+            'students'    => $students,
             'supervisors' => User::where('role', 'supervisor')->get(),
             'companies'   => Company::all(),
         ];

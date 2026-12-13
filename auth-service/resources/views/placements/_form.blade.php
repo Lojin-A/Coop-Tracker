@@ -34,22 +34,6 @@
 
 <div class="row">
     <div class="col-md-6 mb-3">
-        <label for="start_date" class="form-label">{{ __('messages.start_date') }}</label>
-        <input id="start_date" name="start_date" type="date" value="{{ old('start_date', $placement->start_date ?? '') }}"
-               class="form-control @error('start_date') is-invalid @enderror" required>
-        @error('start_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
-    </div>
-
-    <div class="col-md-6 mb-3">
-        <label for="end_date" class="form-label">{{ __('messages.end_date') }}</label>
-        {{-- Read-only: calculated automatically from start date + required weeks (the server recalculates it on save) --}}
-        <input id="end_date" type="date" value="{{ $placement->end_date ?? '' }}"
-               class="form-control bg-light" readonly tabindex="-1">
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-md-6 mb-3">
         <label for="required_weeks" class="form-label">{{ __('messages.required_weeks') }}</label>
         <input id="required_weeks" name="required_weeks" type="number" min="1" value="{{ old('required_weeks', $placement->required_weeks ?? 24) }}"
                class="form-control @error('required_weeks') is-invalid @enderror" required>
@@ -59,11 +43,29 @@
     <div class="col-md-6 mb-3">
         <label for="status" class="form-label">{{ __('messages.status') }}</label>
         <select id="status" name="status" class="form-select @error('status') is-invalid @enderror" required>
-            @foreach (['active', 'completed', 'cancelled'] as $value)
+            {{-- New placement: active or on hold only. Edit: the coordinator can also complete or cancel it --}}
+            @foreach (isset($placement) ? ['active', 'on_hold', 'completed', 'cancelled'] : ['active', 'on_hold'] as $value)
                 <option value="{{ $value }}" @selected(old('status', $placement->status ?? 'active') === $value)>{{ __('messages.status_' . $value) }}</option>
             @endforeach
         </select>
         @error('status') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label for="start_date" class="form-label">{{ __('messages.start_date') }}</label>
+        <input id="start_date" name="start_date" type="date" value="{{ old('start_date', $placement->start_date ?? '') }}"
+               class="form-control @error('start_date') is-invalid @enderror" required
+               @unless (isset($placement)) min="{{ now()->toDateString() }}" @endunless>
+        @error('start_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label for="end_date" class="form-label">{{ __('messages.end_date') }}</label>
+        {{-- Read-only: calculated automatically from start date + required weeks (the server recalculates it on save) --}}
+        <input id="end_date" type="date" value="{{ $placement->end_date ?? '' }}"
+               class="form-control bg-light" readonly tabindex="-1">
     </div>
 </div>
 

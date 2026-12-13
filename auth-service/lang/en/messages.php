@@ -71,6 +71,7 @@ return [
     'required_weeks'           => 'Required weeks',
     'status'                   => 'Status',
     'status_active'            => 'Active',
+    'status_on_hold'           => 'On hold',
     'status_completed'         => 'Completed',
     'status_cancelled'         => 'Cancelled',
     'start_date'               => 'Start date',
@@ -107,4 +108,5 @@ return [
     'evaluations'          => 'Evaluations',
     'my_evaluation'        => 'My Evaluation',
     'company_full'         => 'This company has no seats available.',
+    'start_date_past'      => 'The start date cannot be in the past.',
 ];

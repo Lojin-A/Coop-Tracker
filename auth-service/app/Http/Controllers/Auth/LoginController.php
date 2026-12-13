@@ -33,16 +33,17 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        if ($this->allowedRedirect($request->redirect)) {
-            return redirect()->route('login', ['redirect' => $request->redirect]);
-        }
-        return redirect()->route('login');
+            $final = $this->allowedRedirect($request->redirect)
+            ? route('login', ['redirect' => $request->redirect])
+            : route('login');
+
+        return redirect()->away($this->logoutChain($final));
     }
 
     // Our own logout (POST form in the panel): also revoke the Sanctum tokens
     protected function loggedOut(Request $request)
     {
-        return redirect()->route('login');
+        return redirect()->away($this->logoutChain(route('login')));
     }
 
     public function logout(Request $request)
@@ -90,5 +91,15 @@ class LoginController extends Controller
         // Also send the language the user chose on our login page. If the link already has
         // a lang (from the other service), this one comes last, and PHP keeps the last value.
         return redirect()->away($url . $sep . 'lang=' . app()->getLocale() . '&token=' . $token);
+    }
+        // Logout chain: send the browser through each teammate's /logout-local,
+    // each one clears its own session, and the last one returns to our login page
+    private function logoutChain(string $finalUrl): string
+    {
+        $url = $finalUrl;
+        foreach (['reports_url', 'attendance_url', 'dashboard_url'] as $key) {
+            $url = config('services.coop.' . $key) . '/logout-local?next=' . urlencode($url);
+        }
+        return $url;
     }
 }

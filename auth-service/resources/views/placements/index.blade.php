@@ -53,6 +53,8 @@
                                 {{-- Badge colour depends on the status --}}
                                 @if ($placement->status === 'active')
                                     <span class="badge-ok">{{ __('messages.status_active') }}</span>
+                                @elseif ($placement->status === 'on_hold')
+                                    <span class="badge-pending">{{ __('messages.status_on_hold') }}</span>
                                 @elseif ($placement->status === 'completed')
                                     <span class="badge-pending">{{ __('messages.status_completed') }}</span>
                                 @else

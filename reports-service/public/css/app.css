@@ -1,22 +1,6 @@
 /* Reports service – only what coop.css doesn't cover.
-   Shared team styles (colors, sidebar, cards, tables) live in coop.css */
-
-/* Sidebar brand: logo + name */
-.sidebar .brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #fff;
-  font-weight: 600;
-  padding: 0 4px;
-  margin-bottom: 24px;
-}
-.sidebar .brand:hover { color: #fff; background: none; }
-
-/* Language switch */
-.lang-switch { border: 1px solid var(--line); background: #fff; border-radius: var(--radius-btn); padding: .3rem .7rem; font-size: .8rem; white-space: nowrap; }
-.lang-switch a { color: var(--muted); text-decoration: none; }
-.lang-switch a.active { color: var(--ink); font-weight: 600; }
+   Shared team styles (colors, sidebar, cards, tables, buttons) live in coop.css,
+   and the layout markup matches Jana's and Shahad's services. */
 
 /* Bootstrap primary button in the team colors */
 .btn-primary {
@@ -32,6 +16,3 @@
 .badge-soft.success   { background: #def3ea; color: #1d7a52; }
 .badge-soft.danger    { background: #fde4e4; color: #b42318; }
 .badge-soft.secondary { background: #eceff3; color: #56606b; }
-
-/* Keep the logo's own colours like Jana's and Lojin's services */
-.sidebar-logo img { filter: none; }

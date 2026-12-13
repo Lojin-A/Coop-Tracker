@@ -9,7 +9,18 @@
 
 @section('content')
 
-    {{-- Progress + today --}}
+    @if ($stats['live'])
+        <p class="mb-3" style="font-size: 13px;">
+            <span class="badge-ok">● {{ __('dash.live') }}</span>
+            <span class="text-muted-2">{{ __('dash.connected_attendance') }}</span>
+        </p>
+    @else
+        <p class="mb-3" style="font-size: 13px;">
+            <span class="badge-pending">● {{ __('dash.offline') }}</span>
+            <span class="text-muted-2">{{ __('dash.offline_attendance') }}</span>
+        </p>
+    @endif
+
     <div class="row g-3 mb-4">
 
         <div class="col-lg-6">
@@ -35,63 +46,44 @@
         </div>
 
         <div class="col-lg-6">
-            <div class="card-navy h-100">
-                <div class="card-body d-flex flex-column justify-content-between h-100">
-                    <div class="mb-3">
-                        <h2 class="mb-1">{{ __('dash.today') }}</h2>
-                        <p class="sub mb-0">{{ $stats['today'] }}</p>
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="mb-3">{{ __('dash.attendance_summary') }}</h2>
+
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <p class="kpi-label mb-1">{{ __('dash.approved_days') }}</p>
+                            <p class="kpi-value mb-0">{{ $stats['approved_days'] }}</p>
+                        </div>
+                        <div class="col-6">
+                            <p class="kpi-label mb-1">{{ __('dash.absent_days') }}</p>
+                            <p class="kpi-value mb-0 text-warn">{{ $stats['absent_days'] }}</p>
+                        </div>
                     </div>
-                    <button type="button" class="btn-on-navy">{{ __('dash.check_out') }}</button>
                 </div>
             </div>
         </div>
 
     </div>
 
-    {{-- Chart + reports --}}
-    <div class="row g-3">
-
-        <div class="col-lg-6">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h2 class="mb-3">{{ __('dash.approved_hours_week') }}</h2>
-
-                    <div class="chart-cols">
-                        @foreach ($stats['weeks'] as $week)
-                            <div class="chart-col">
-                                <span class="num" style="font-size: 12px;">{{ $week['value'] }}</span>
-                                <div class="chart-bar" style="height: {{ $week['height'] }};"></div>
-                            </div>
-                        @endforeach
-                    </div>
-
-                    <div class="d-flex gap-2 px-1 mt-1">
-                        @foreach ($stats['weeks'] as $week)
-                            <div class="flex-fill text-center text-muted-2" style="font-size: 12px;">{{ $week['label'] }}</div>
-                        @endforeach
-                    </div>
-                </div>
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0">{{ __('dash.my_weekly_reports') }}</h2>
+                <a href="{{ config('services.reports.url') }}/reports" class="fw-semibold text-decoration-none" style="font-size: 14px;">
+                    {{ __('dash.submit_week', ['n' => $stats['next_week']]) }}
+                </a>
             </div>
-        </div>
 
-        <div class="col-lg-6">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h2 class="mb-0">{{ __('dash.my_weekly_reports') }}</h2>
-                        <a href="#" class="fw-semibold text-decoration-none" style="font-size: 14px;">{{ __('dash.submit_week', ['n' => $stats['next_week']]) }}</a>
-                    </div>
-
-                    @foreach ($stats['reports'] as $report)
-                        <div class="list-row d-flex justify-content-between align-items-center mb-2">
-                            <span class="fw-semibold">{{ $report['week'] }}</span>
-                            <span class="{{ $report['pill'] }}">{{ $report['status'] }}</span>
-                        </div>
-                    @endforeach
+            @forelse ($stats['reports'] as $report)
+                <div class="list-row d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-semibold">{{ $report['week'] }}</span>
+                    <span class="{{ $report['pill'] }}">{{ $report['status'] }}</span>
                 </div>
-            </div>
+            @empty
+                <p class="text-muted-2 mb-0">{{ __('dash.no_reports') }}</p>
+            @endforelse
         </div>
-
     </div>
 
 @endsection

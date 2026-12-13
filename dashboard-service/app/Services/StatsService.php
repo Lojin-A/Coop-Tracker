@@ -14,9 +14,11 @@ class StatsService
         $names = [];
 
         foreach ($placementList ?? [] as $placement) {
-            $names[$placement['id']] = [
+                        $names[$placement['id']] = [
                 'student' => $placement['student_name'],
                 'company' => $placement['company_name'],
+                'phone'   => $placement['phone'] ?? null,
+                'chat_id' => $placement['telegram_chat_id'] ?? null,
             ];
         }
 
@@ -31,8 +33,10 @@ class StatsService
                     'student' => $info['student'] ?? ('Placement #' . $row['placement_id']),
                     'company' => $info['company'] ?? '—',
                     'week'    => __('dash.week') . ' ' . $row['week_no'],
-                    'days'    => $row['days_late'] . ' ' . __('dash.days'),
-                ];
+                     'days'    => trans_choice('dash.days_count', (int) $row['days_late']),
+                    'phone'   => $info['phone'] ?? null,
+                    'chat_id' => $info['chat_id'] ?? null,
+                      ];
             }
 
             $lateCount = count($late);
@@ -138,24 +142,38 @@ class StatsService
         ];
     }
 
-       public function student()
+          public function student($me = null, $hours = null, $reportsLive = null, $placement = null)
     {
+        $required = 640;
+        $approved = isset($hours['approved_hours']) ? round($hours['approved_hours']) : 0;
+
+        $reports  = [];
+        $nextWeek = 1;
+
+        foreach ($reportsLive ?? [] as $row) {
+            $reviewed = $row['status'] === 'reviewed';
+
+            $reports[] = [
+                'week'   => __('dash.week') . ' ' . $row['week_no'],
+                'status' => $reviewed ? __('dash.status_reviewed') : __('dash.status_waiting'),
+                'pill'   => $reviewed ? 'pill-done' : 'pill-wait',
+            ];
+
+            $nextWeek = max($nextWeek, $row['week_no'] + 1);
+        }
+
         return [
-            'name'     => 'Sara Khan',
-            'company'  => 'SABIC',
-            'hours'    => 312,
-            'required' => 640,
-            'percent'  => 49,
-            'end_date' => '12 Jan 2027',
-            'today'    => __('dash.today_status'),
-            'weeks'    => $this->studentWeeks(),
-            'reports'  => [
-                ['week' => __('dash.week') . ' 6', 'status' => __('dash.status_waiting'),  'pill' => 'pill-wait'],
-                ['week' => __('dash.week') . ' 5', 'status' => __('dash.status_reviewed'), 'pill' => 'pill-done'],
-                ['week' => __('dash.week') . ' 4', 'status' => __('dash.status_reviewed'), 'pill' => 'pill-done'],
-                ['week' => __('dash.week') . ' 3', 'status' => __('dash.status_reviewed'), 'pill' => 'pill-done'],
-            ],
-            'next_week' => 7,
+            'live'          => $hours !== null,
+            'name'          => $me['name'] ?? '—',
+            'company'       => $placement['company_name'] ?? '—',
+            'hours'         => $approved,
+            'required'      => $required,
+            'percent'       => round($approved / $required * 100),
+            'end_date'      => $placement['end_date'] ?? '—',
+            'approved_days' => $hours['approved_days'] ?? 0,
+            'absent_days'   => $hours['absent_days'] ?? 0,
+            'reports'       => array_reverse($reports),
+            'next_week'     => $nextWeek,
         ];
     }
     private function bars($rows, $max)

@@ -23,6 +23,10 @@ class AttendanceApi
     {
         return $this->get('/api/stats/hours');
     }
+        public function hoursFor($id)
+    {
+        return $this->get('/api/placements/' . $id . '/hours');
+    }
 
     private function get($path)
     {

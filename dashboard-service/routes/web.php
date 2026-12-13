@@ -33,7 +33,7 @@ Route::get('/auth/callback', function (Request $request) {
 Route::get('/logout', function () {
     session()->flush();
 
-    return redirect(config('services.auth.url') . '/logout');
+    return redirect(config('services.auth.url') . '/logout?redirect=' . urlencode(url('/login')));
 });
 
 // ---------- Language switch ----------
@@ -53,7 +53,7 @@ Route::middleware([
     \App\Http\Middleware\SetLocale::class,
 ])->group(function () {
 
-        // the front door: send each user to their own dashboard
+    // the front door: send each user to their own dashboard
     Route::get('/', function () {
         $role = session('user')['role'] ?? 'coordinator';
 
@@ -70,5 +70,14 @@ Route::middleware([
         ->middleware(\App\Http\Middleware\EnsureRole::class . ':student');
 
     Route::post('/reminders', [ReminderController::class, 'send'])->name('reminders.send');
+        Route::get('/debug', function () {
+        $r = Http::withToken(session('token'))->acceptJson()
+            ->get(config('services.auth.url') . '/api/placements');
+
+        return [
+            'status' => $r->status(),
+            'body'   => $r->json(),
+        ];
+    });
 
 });

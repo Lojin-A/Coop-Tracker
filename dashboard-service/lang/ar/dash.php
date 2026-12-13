@@ -87,4 +87,10 @@ return [
     'status_waiting'       => 'بانتظار المراجعة',
     'status_reviewed'      => 'تمت المراجعة',
     'today_status'         => 'سجّلتِ الدخول ٠٧:٥٦ · لم تسجّلي الخروج بعد',
+        'attendance_summary' => 'ملخص الحضور',
+    'approved_days'      => 'أيام معتمدة',
+    'absent_days'        => 'أيام غياب',
+    'no_reports'         => 'لا توجد تقارير مُرسلة بعد',
+        'days_count' => '{0} لا أيام|{1} يوم واحد|{2} يومان|[3,10] :count أيام|[11,*] :count يوماً',
+    
 ];

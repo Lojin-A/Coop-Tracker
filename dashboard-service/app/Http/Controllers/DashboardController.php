@@ -23,10 +23,18 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function student(StatsService $stats)
+        public function student(StatsService $stats, AuthApi $auth, AttendanceApi $attendance, ReportsApi $reports)
     {
+        $me = $auth->me();
+        $id = $me['placement_id'] ?? null;
+
         return view('dashboard.student', [
-            'stats' => $stats->student(),
+            'stats' => $stats->student(
+                $me,
+                $id ? $attendance->hoursFor($id) : null,
+                $id ? $reports->reportsFor($id) : null,
+                $id ? $auth->placement($id) : null
+            ),
         ]);
     }
 }

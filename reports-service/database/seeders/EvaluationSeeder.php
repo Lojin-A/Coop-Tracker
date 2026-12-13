@@ -11,12 +11,11 @@ class EvaluationSeeder extends Seeder
     public function run(): void
     {
         // Fixed scores so the results are the same on every machine
-        // (placements 5, 6 and the new 31-33 have no evaluation yet)
+        // (placements 4-6 and the new 31-33 have no evaluation yet)
         $fixed = [
             1 => [5, 4, 4, 5, 4],   // 22
             2 => [4, 4, 5, 4, 4],   // 21
             3 => [3, 4, 3, 4, 3],   // 17
-            4 => [5, 5, 4, 5, 4],   // 23
         ];
 
         foreach ($fixed as $p => $s) {

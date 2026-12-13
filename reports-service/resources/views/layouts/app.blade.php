@@ -53,7 +53,6 @@
           <a href="{{ $auth }}/placements?lang={{ $locale }}">{{ __('reports.my_students') }}</a>
           <a href="{{ $att }}/auth/callback?token={{ $token }}&lang={{ $locale }}">{{ __('reports.attendance') }}</a>
         @else
-          <a href="{{ $auth }}/placements?lang={{ $locale }}">{{ __('reports.my_placement') }}</a>
           <a href="{{ $att }}/auth/callback?token={{ $token }}&lang={{ $locale }}">{{ __('reports.attendance') }}</a>
         @endif
       @endif

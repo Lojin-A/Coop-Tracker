@@ -22,7 +22,14 @@
           $visible = $evaluation && (session('user.role') !== 'student' || $evaluation->status == 'submitted');
         @endphp
         <tr>
-          <td class="fw-semibold">{{ __('reports.placement') }} #{{ $id }}</td>
+          <td class="fw-semibold">
+            @if (session('user.role') === 'student')
+              {{ session('user.company_name') ?? __('reports.placement') . ' #' . $id }}
+            @else
+              {{ $placements[$id]['student_name'] ?? __('reports.placement') . ' #' . $id }}
+              <div class="small text-muted fw-normal">{{ $placements[$id]['company_name'] ?? '' }}</div>
+            @endif
+          </td>
 
           @if($visible)
             <td>{{ $evaluation->total }} / 25</td>

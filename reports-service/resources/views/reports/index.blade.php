@@ -51,7 +51,7 @@
             <a href="/reports/{{ $report->id }}" class="fw-semibold text-decoration-none text-reset">
               {{ __('reports.week') }} {{ $report->week_no }}
               @if (session('user.role') !== 'student')
-                <span class="text-muted small fw-normal">· <span dir="ltr">#{{ $report->placement_id }}</span></span>
+                <span class="text-muted small fw-normal">· {{ $placements[$report->placement_id]['student_name'] ?? '#' . $report->placement_id }}</span>
               @endif
             </a>
             <x-status-badge :status="$report->status" />

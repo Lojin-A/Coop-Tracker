@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('eyebrow', __('reports.role_'.session('user.role')) . ' · ' . __('reports.review'))
-@section('title', __('reports.week') . ' ' . $report->week_no)
+@section('title', __('reports.week') . ' ' . $report->week_no . ($studentName ? ' · ' . $studentName : ''))
 
 @section('content')
 <div class="row g-3">

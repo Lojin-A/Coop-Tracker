@@ -49,7 +49,11 @@ class WeeklyReportController extends Controller
         }
 
         $reports = $reports->orderBy('week_no', 'desc')->paginate(10);
-        return view('reports.index', ['reports' => $reports, 'page' => 'reports']);
+        return view('reports.index', [
+            'reports'    => $reports,
+            'placements' => session('user.role') === 'student' ? [] : $auth->placementsById(), // student names for supervisor/coordinator
+            'page'       => 'reports',
+        ]);
     }
 
     /**
@@ -97,7 +101,11 @@ class WeeklyReportController extends Controller
         $report = WeeklyReport::findOrFail($id);
         $this->checkAccess($report->placement_id, $auth);
 
-        return view('reports.show', ['report' => $report, 'page' => 'reports']);
+        return view('reports.show', [
+            'report'      => $report,
+            'studentName' => session('user.role') === 'student' ? null : ($auth->placement((int) $report->placement_id)['student_name'] ?? null),
+            'page'        => 'reports',
+        ]);
     }
 
     /**

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('eyebrow', 'Supervisor · ' . __('reports.placement') . ' #' . $placementId)
-@section('title', __('reports.final_evaluation'))
+@section('eyebrow', __('reports.role_supervisor'))
+@section('title', __('reports.final_evaluation') . ' · ' . ($studentName ?? '#' . $placementId))
 
 @section('content')
 @php

@@ -62,6 +62,7 @@ class EvaluationController extends Controller
 
         return view('evaluations.form', [
             'placementId'   => $placement,
+            'studentName'   => $auth->placement((int) $placement)['student_name'] ?? null,
             'evaluation'    => null,   // null = new evaluation
             'approvedHours' => $attendance->approvedHours((int) $placement),
             'page'          => 'evaluations',
@@ -113,7 +114,11 @@ class EvaluationController extends Controller
         }
         // coordinator sees all
 
-        return view('evaluations.show', ['evaluation' => $evaluation, 'page' => 'evaluations']);
+        return view('evaluations.show', [
+            'evaluation'  => $evaluation,
+            'studentName' => $role === 'student' ? null : ($auth->placement((int) $evaluation->placement_id)['student_name'] ?? null),
+            'page'        => 'evaluations',
+        ]);
     }
 
     /**
@@ -128,6 +133,7 @@ class EvaluationController extends Controller
 
         return view('evaluations.form', [
             'placementId'   => $evaluation->placement_id,
+            'studentName'   => $auth->placement((int) $evaluation->placement_id)['student_name'] ?? null,
             'evaluation'    => $evaluation,   // not null = edit mode
             'approvedHours' => $attendance->approvedHours($evaluation->placement_id),
             'page'          => 'evaluations',

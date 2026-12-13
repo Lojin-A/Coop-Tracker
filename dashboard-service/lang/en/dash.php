@@ -87,4 +87,9 @@ return [
     'status_waiting'       => 'Waiting for review',
     'status_reviewed'      => 'Reviewed',
     'today_status'         => 'Checked in at 07:56 · not checked out yet',
+        'attendance_summary' => 'Attendance summary',
+    'approved_days'      => 'Approved days',
+    'absent_days'        => 'Absent days',
+    'no_reports'         => 'No reports submitted yet',
+        'days_count' => '{1} 1 day|[2,*] :count days',
 ];

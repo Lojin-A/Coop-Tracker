@@ -87,4 +87,51 @@ class AuthApi
 
         return null;
     }
+        public function me()
+    {
+        $token = $this->token();
+
+        if (! $token) {
+            return null;
+        }
+
+        try {
+            $response = Http::timeout(30)
+                ->withToken($token)
+                ->get(config('services.auth.url') . '/api/me');
+
+            if ($response->successful()) {
+                return $response->json();
+            }
+        } catch (\Exception $e) {
+            Log::warning('auth service unreachable: ' . $e->getMessage());
+        }
+
+        return null;
+    }
+
+    public function placement($id)
+    {
+        $token = $this->token();
+
+        if (! $token || ! $id) {
+            return null;
+        }
+
+        try {
+            $response = Http::timeout(30)
+                ->withToken($token)
+                ->get(config('services.auth.url') . '/api/placements/' . $id);
+
+            if ($response->successful()) {
+                $json = $response->json();
+
+                return $json['data'] ?? $json;
+            }
+        } catch (\Exception $e) {
+            Log::warning('auth service unreachable: ' . $e->getMessage());
+        }
+
+        return null;
+    }
 }

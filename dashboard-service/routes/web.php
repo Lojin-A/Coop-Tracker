@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ReminderController;
+use App\Http\Controllers\McpController;
 
 // ---------- Login (handled by the auth service) ----------
 
@@ -34,6 +35,13 @@ Route::get('/logout', function () {
     session()->flush();
 
     return redirect(config('services.auth.url') . '/logout?redirect=' . urlencode(url('/login')));
+});
+// Local logout: clear only this service's session, then continue to the next service
+Route::get('/logout-local', function (\Illuminate\Http\Request $request) {
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect()->away($request->query('next'));
 });
 
 // ---------- Language switch ----------
@@ -71,16 +79,15 @@ Route::middleware([
 
     Route::post('/reminders', [ReminderController::class, 'send'])->name('reminders.send');
             
-            Route::get('/debug', function () {
-        $t = session('token');
+});
 
-        return [
-            'list'   => Http::withToken($t)->acceptJson()
-                ->get(config('services.auth.url') . '/api/placements')->json('data', [])[0] ?? null,
-            'single' => Http::withToken($t)->acceptJson()
-                ->get(config('services.auth.url') . '/api/placements/1')->json(),
-            'me'     => Http::withToken($t)->acceptJson()
-                ->get(config('services.auth.url') . '/api/me')->json(),
-        ];
-    });
+// ---------- MCP server endpoints (machine to machine, no browser session) ----------
+
+Route::middleware(\App\Http\Middleware\McpAuth::class)->prefix('mcp')->group(function () {
+
+    Route::get('/stats', [McpController::class, 'stats']);
+    Route::get('/placements', [McpController::class, 'placements']);
+    Route::get('/late-reports', [McpController::class, 'lateReports']);
+    Route::post('/remind', [McpController::class, 'remind']);
+
 });

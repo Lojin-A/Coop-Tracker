@@ -1,0 +1,11 @@
+dashboard-service/.gitignore
+dashboard-service/app/Http/Controllers/McpController.php
+dashboard-service/app/Http/Middleware/McpAuth.php
+dashboard-service/bootstrap/app.php
+dashboard-service/config/services.php
+dashboard-service/mcp-server/.gitignore
+dashboard-service/mcp-server/README.md
+dashboard-service/mcp-server/index.js
+dashboard-service/mcp-server/package-lock.json
+dashboard-service/mcp-server/package.json
+dashboard-service/routes/web.php

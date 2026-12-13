@@ -71,5 +71,16 @@ Route::middleware([
 
     Route::post('/reminders', [ReminderController::class, 'send'])->name('reminders.send');
             
-        
+            Route::get('/debug', function () {
+        $t = session('token');
+
+        return [
+            'list'   => Http::withToken($t)->acceptJson()
+                ->get(config('services.auth.url') . '/api/placements')->json('data', [])[0] ?? null,
+            'single' => Http::withToken($t)->acceptJson()
+                ->get(config('services.auth.url') . '/api/placements/1')->json(),
+            'me'     => Http::withToken($t)->acceptJson()
+                ->get(config('services.auth.url') . '/api/me')->json(),
+        ];
+    });
 });

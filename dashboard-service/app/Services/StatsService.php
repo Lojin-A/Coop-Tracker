@@ -192,6 +192,10 @@ class StatsService
             'live'          => $hours !== null,
             'name'          => $me['name'] ?? '—',
             'company'       => $placement['company_name'] ?? '—',
+            'supervisor'    => $placement['supervisor_name'] ?? '—',
+            'start_date'    => ! empty($placement['start_date'])
+                ? Carbon::parse($placement['start_date'])->format('j M Y')
+                : '—',
             'hours'         => $approved,
             'required'      => $required,
             'percent'       => round($approved / $required * 100),

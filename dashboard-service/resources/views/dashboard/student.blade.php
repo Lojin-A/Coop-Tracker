@@ -21,6 +21,29 @@
         </p>
     @endif
 
+    {{-- Placement details --}}
+    <div class="card mb-4">
+        <div class="card-body">
+            <h2 class="mb-3">{{ __('dash.my_placement') }}</h2>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <p class="kpi-label mb-1">{{ __('dash.company') }}</p>
+                    <p class="fw-semibold mb-0">{{ $stats['company'] }}</p>
+                </div>
+                <div class="col-md-4">
+                    <p class="kpi-label mb-1">{{ __('dash.supervisor') }}</p>
+                    <p class="fw-semibold mb-0">{{ $stats['supervisor'] }}</p>
+                </div>
+                <div class="col-md-4">
+                    <p class="kpi-label mb-1">{{ __('dash.period') }}</p>
+                    <p class="fw-semibold mb-0">{{ $stats['start_date'] }} – {{ $stats['end_date'] }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Progress + attendance --}}
     <div class="row g-3 mb-4">
 
         <div class="col-lg-6">
@@ -66,11 +89,13 @@
 
     </div>
 
+    {{-- Weekly reports --}}
     <div class="card">
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h2 class="mb-0">{{ __('dash.my_weekly_reports') }}</h2>
-                <a href="{{ config('services.reports.url') }}/reports" class="fw-semibold text-decoration-none" style="font-size: 14px;">
+                <a href="{{ config('services.reports.url') }}/reports?lang={{ app()->getLocale() }}"
+                   class="fw-semibold text-decoration-none" style="font-size: 14px;">
                     {{ __('dash.submit_week', ['n' => $stats['next_week']]) }}
                 </a>
             </div>

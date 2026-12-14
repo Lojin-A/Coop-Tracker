@@ -10,8 +10,7 @@ use Illuminate\Support\Facades\Http;
 class AttendanceController extends Controller
 {
     // POST /api/check-in
-    // Checks in the logged-in student's own placement. placement_id comes
-    // from the verified token, never from user input.
+    // Checks in the logged-in student's own placement
     public function checkIn(Request $request)
     {
         $placementId = $request->attributes->get('auth_user')['placement_id'] ?? null;
@@ -41,8 +40,7 @@ class AttendanceController extends Controller
     }
 
     // POST /api/check-out
-    // Checks out the logged-in student's own placement. placement_id comes
-    // from the verified token, never from user input.
+    // Checks out the logged-in student's own placement
     public function checkOut(Request $request)
     {
         $placementId = $request->attributes->get('auth_user')['placement_id'] ?? null;
@@ -77,9 +75,7 @@ class AttendanceController extends Controller
     }
 
     // GET /api/attendance
-    // Returns the logged-in student's own attendance records. The
-    // placement_id comes from the verified token (set by VerifyAuthToken),
-    // never from user input, so a student can only ever see their own data.
+    // Returns the logged-in student's own attendance records
     public function myAttendance(Request $request)
     {
         $placementId = $request->attributes->get('auth_user')['placement_id'] ?? null;
@@ -110,11 +106,7 @@ class AttendanceController extends Controller
     }
 
     // PUT /api/attendance/{id}
-    // Supervisor-only (enforced by the 'role' middleware on the route).
-    // Also confirms this supervisor actually owns the student's placement,
-    // by asking Jana's GET /api/placements/{id} with the same token — that
-    // endpoint already returns 403 on its own if this supervisor doesn't
-    // own the placement, so we just forward that result.
+    // Supervisor-only endpoint to approve or mark absent a student's attendance 
     public function updateStatus(Request $request, $id)
     {
         $attendance = Attendance::find($id);
@@ -138,10 +130,7 @@ class AttendanceController extends Controller
     }
 
     // GET /api/placements/{id}/hours
-    // Open to student + supervisor + coordinator (the PWA needs this so a
-    // student can see their own hours). A student may only ever request
-    // their own placement_id, taken from their verified token — not anyone
-    // else's, even though the id is in the URL.
+    // Returns the total approved hours and counts of approved and absent days for a specific placement
     public function hoursForPlacement(Request $request, $id)
     {
         if ($deny = $this->denyUnlessOwnPlacement($request, $id)) {
@@ -169,8 +158,7 @@ class AttendanceController extends Controller
     }
 
     // Web page: supervisor's approval list, scoped to that supervisor's
-    // own students via the real logged-in session (coordinator sees
-    // everyone — full read access, same as the API).
+    // own students via the real logged-in session 
     public function supervisorView(Request $request)
     {
         $role = session('user')['role'] ?? null;
@@ -185,8 +173,7 @@ class AttendanceController extends Controller
         $studentNames = [];
 
         // Jana's placement resources already carry the student's name
-        // (PlacementResource::student_name), so we fetch them anyway to
-        // show "Sara Khan" instead of a bare placement id in the table.
+        // (PlacementResource::student_name)
         if ($role === 'supervisor') {
             $placements = Http::withToken(session('token'))
                 ->get(config('services.auth_placements.url') . '/api/supervisors/' . session('user')['id'] . '/placements');
@@ -195,7 +182,7 @@ class AttendanceController extends Controller
             $placementIds = $rows->pluck('id');
             $studentNames = $rows->pluck('student_name', 'id');
         } else {
-            // Coordinator: no placement filter (sees everyone), but still
+            // Coordinator: no placement filter but still
             // needs every active placement's name for the same table.
             $placements = Http::withToken(session('token'))
                 ->get(config('services.auth_placements.url') . '/api/placements');
@@ -204,11 +191,10 @@ class AttendanceController extends Controller
             $studentNames = $rows->pluck('student_name', 'id');
         }
 
-        // Student + week filters for the two dropdowns above the table.
-        // "student" is a placement_id (the dropdown is keyed by placement,
-        // same as everywhere else in this service); "week" is relative to
-        // today rather than a fixed calendar week, so it stays meaningful
-        // without a separate list of which weeks have data.
+        // Backfills for a student who never checks in leaves no row at all for that day
+        $this->backfillMissingAbsences($rows);
+
+        // Student + week filters for the two dropdowns
         $selectedPlacement = $request->query('student');
         $week = $request->query('week');
 
@@ -254,9 +240,54 @@ class AttendanceController extends Controller
         ]);
     }
 
-    // Web form: supervisor approves, marks absent, or edits a previous
-    // decision. Confirms ownership the same way the API does, via Jana's
-    // GET /api/placements/{id}.
+    // Backfills for a student who never checks in leaves no row at all for that day
+    private function backfillMissingAbsences($rows): void
+    {
+        $today = Carbon::today();
+        $windowStart = $today->copy()->subDays(7);
+
+        foreach ($rows as $row) {
+            $status = $row['status'] ?? null;
+            if ($status && $status !== 'active') {
+                continue; // placement hasn't started yet, or already ended
+            }
+
+            $placementId = $row['id'] ?? null;
+            $startDate = $row['start_date'] ?? null;
+            if (!$placementId || !$startDate) {
+                continue;
+            }
+
+            $from = Carbon::parse($startDate);
+            if ($from->lt($windowStart)) {
+                $from = $windowStart->copy();
+            }
+
+            $existingDates = Attendance::where('placement_id', $placementId)
+                ->whereBetween('date', [$from->toDateString(), $today->toDateString()])
+                ->pluck('date')
+                ->map(fn ($d) => (string) $d)
+                ->all();
+
+            for ($date = $from->copy(); $date->lt($today); $date->addDay()) {
+                if ($date->isFriday() || $date->isSaturday()) {
+                    continue; // Saudi work week is Sunday-Thursday
+                }
+
+                if (in_array($date->toDateString(), $existingDates, true)) {
+                    continue;
+                }
+
+                Attendance::create([
+                    'placement_id' => $placementId,
+                    'date' => $date->toDateString(),
+                    'status' => 'absent',
+                ]);
+            }
+        }
+    }
+
+    // Web form: supervisor approves, marks absent, or edits a previous decision
     public function webUpdateStatus(Request $request, $id)
     {
         abort_unless((session('user')['role'] ?? null) === 'supervisor', 403);
@@ -278,9 +309,7 @@ class AttendanceController extends Controller
         return redirect('/attendance/supervisor?status=' . $request->query('status', 'pending'));
     }
 
-    // Web form: student submits or edits an excuse for an absent day, with an
-    // optional supporting file (e.g. a sick-leave note). Works for any past or
-    // current day, as long as that day is still marked absent.
+    // Web form: student submits or edits an excuse for an absent day, with an 
     public function submitExcuse(Request $request, $id)
     {
         abort_unless((session('user')['role'] ?? null) === 'student', 403);
@@ -311,8 +340,7 @@ class AttendanceController extends Controller
         return redirect('/attendance/student')->with('excuse_submitted', true);
     }
 
-    // Web page: a student's own attendance. placement_id comes from the
-    // real logged-in session (set by /auth/callback), never from the URL.
+    // Web page: a student's own attendance. placement_id comes from the real logged-in session 
     public function studentView(Request $request)
     {
         abort_unless((session('user')['role'] ?? null) === 'student', 403);
@@ -336,8 +364,7 @@ class AttendanceController extends Controller
         ]);
     }
 
-    // Web form: student checks in for today. placement_id comes from the
-    // real logged-in session, same as studentView().
+    // Web form: student checks in for today
     public function webCheckIn(Request $request)
     {
         abort_unless((session('user')['role'] ?? null) === 'student', 403);
@@ -361,8 +388,7 @@ class AttendanceController extends Controller
         return redirect('/attendance/student');
     }
 
-    // Web form: student checks out of today's record. Same session-based
-    // placement_id as webCheckIn() above.
+    // student checks out of today's record
     public function webCheckOut(Request $request)
     {
         abort_unless((session('user')['role'] ?? null) === 'student', 403);
@@ -388,9 +414,8 @@ class AttendanceController extends Controller
     }
 
     // GET /api/stats/hours
-    // Batch endpoint for the coordinator dashboard (requested by Shahad):
-    // approved hours for every placement in one call, instead of one
-    // request per student.
+    // Batch endpoint for the coordinator dashboard
+    // approved hours for every placement in one call, instead of one request per student.
     public function hoursSummary()
     {
         $summary = Attendance::selectRaw('placement_id, SUM(hours) as approved_hours')
@@ -406,14 +431,6 @@ class AttendanceController extends Controller
     }
 
     // Shared ownership check for any route that reads one placement's data
-    // (forPlacement, hoursForPlacement, updateStatus). A coordinator is
-    // always allowed (full read access). A student may only ever touch
-    // their own placement, from their verified token. A supervisor's
-    // ownership is confirmed by asking Jana's own GET /api/placements/{id}
-    // (which already 403s if this supervisor doesn't own that placement) —
-    // so Attendance never has to duplicate "who owns which placement"
-    // itself, that stays Jana's responsibility.
-    // Returns a 403 JsonResponse to return immediately, or null if allowed.
     private function denyUnlessOwnPlacement(Request $request, $placementId)
     {
         $authUser = $request->attributes->get('auth_user');

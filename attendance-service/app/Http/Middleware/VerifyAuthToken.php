@@ -9,12 +9,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class VerifyAuthToken
 {
-    /**
-     * Checks the request's bearer token against Jana's Auth & Placements
-     * service (GET /api/me) and attaches the result — the logged-in user's
-     * id, name, role and placement_id — to the request for the controller
-     * to use. Rejects with 401 if there's no token or the token is invalid.
-     */
+    
+     // Checks the request's bearer token against Auth & Placements
     public function handle(Request $request, Closure $next): Response
     {
         $token = $request->bearerToken();

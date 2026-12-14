@@ -20,8 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'web.session' => \App\Http\Middleware\RequireWebSession::class,
         ]);
 
-        // Applies to every web request (not just the protected ones),
-        // so the language stays correct even on /login, /auth/callback, etc.
+        // Applies to every web request so the language stays correct
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
         ]);

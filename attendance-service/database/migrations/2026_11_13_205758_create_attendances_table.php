@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('attendances', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('placement_id'); // reference to Auth & Placements service — no FK constraint (different DB)
+            $table->unsignedBigInteger('placement_id'); // reference to Auth & Placements service 
             $table->date('date');
             $table->time('check_in')->nullable();
             $table->time('check_out')->nullable();

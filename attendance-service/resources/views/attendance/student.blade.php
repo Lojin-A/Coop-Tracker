@@ -2,6 +2,8 @@
 
 @section('title', __('attendance.my_attendance_title'))
 
+@section('eyebrow', __('attendance.role_' . session('user.role')) . (session('user.company_name') ? ' · ' . session('user.company_name') : ''))
+
 @section('sidebar-links')
     <li class="nav-item"><a class="nav-link active" href="#">{{ __('attendance.sidebar_my_attendance') }}</a></li>
     <li class="nav-item"><a class="nav-link" href="{{ config('services.reports_evaluation.url') }}/auth/callback?token={{ session('token') }}&lang={{ app()->getLocale() }}">{{ __('attendance.sidebar_weekly_reports') }}</a></li>

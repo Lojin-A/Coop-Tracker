@@ -8,15 +8,7 @@ use Illuminate\Support\Facades\File;
 
 class AttendanceSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     *
-     * Same pattern as Auth & Placements' CoopDataSeeder: read a shared JSON
-     * data file and upsert each row. The JSON already has real check-in/
-     * check-out/hours and realistic dates for the 24 currently-active
-     * placements (generated to match their own start_date/end_date from
-     * coop_data.json), so this seeder itself stays a plain loop.
-     */
+    
     public function run(): void
     {
         $path = database_path('data/attendance_data.json');

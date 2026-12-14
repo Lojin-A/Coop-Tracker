@@ -6,20 +6,9 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap{{ app()->getLocale() == 'ar' ? '.rtl' : '' }}.min.css" rel="stylesheet">
     <link href="{{ asset('css/coop.css') }}" rel="stylesheet">
     <style>
-        /* Only what coop.css doesn't cover: the sidebar needs a fixed width
-           because it uses position: fixed (coop.css's flex-based width
-           doesn't apply to fixed-position elements). */
+        
         .sidebar { width: 220px; }
-
-        /* coop.css forces every sidebar logo to solid white via
-           brightness(0) invert(1). We want this specific logo to keep its
-           own color instead, so this cancels just that one filter — the
-           shared coop.css file itself is left untouched. */
         .sidebar-logo img { filter: none; }
-
-        /* Bootstrap primary button in the team colors (matches Raneem's
-           reports-service — same --accent/--navy variables, already
-           defined in our shared coop.css, just not used for buttons yet). */
         .btn-primary {
             --bs-btn-bg: var(--accent);
             --bs-btn-border-color: var(--accent);
@@ -43,11 +32,16 @@
 
     <div class="flex-grow-1 p-4" style="margin-inline-start: 220px;">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h3 class="mb-0">@yield('title')</h3>
+            <div>
+                <p class="eyebrow mb-1">
+                    @yield('eyebrow')
+                    @if(session('user'))
+                        · {{ session('user')['name'] }}
+                    @endif
+                </p>
+                <h3 class="mb-0">@yield('title')</h3>
+            </div>
             <div class="d-flex align-items-center gap-3">
-                @if(session('user'))
-                    <span class="text-muted">{{ session('user')['name'] }}</span>
-                @endif
                 <a href="{{ route('lang.switch', app()->getLocale() === 'ar' ? 'en' : 'ar') }}"
                    class="btn-quiet px-3 text-decoration-none d-inline-flex align-items-center">
                     {{ app()->getLocale() === 'ar' ? 'EN' : 'العربية' }}

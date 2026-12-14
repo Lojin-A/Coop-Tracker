@@ -8,14 +8,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SetLocale
 {
-    /**
-     * Keeps the chosen language consistent as the user moves between
-     * services. If the incoming link carries ?lang=en/ar (every outbound
-     * link to another service now carries this, same as the other
-     * services do for links into ours), that becomes the new stored
-     * choice for this session; otherwise we just reapply whatever was
-     * already stored, defaulting to English.
-     */
+    
+     // Keeps the chosen language consistent as the user moves between services
+     
     public function handle(Request $request, Closure $next): Response
     {
         if (in_array($request->query('lang'), ['en', 'ar'])) {

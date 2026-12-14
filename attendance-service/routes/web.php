@@ -5,12 +5,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
-// 1) Login: send the visitor to Jana's real login page, telling it to come
-// back to our own /auth/callback once they're signed in.
+// 1) Login: send the visitor to login page
 Route::get('/login', function () {
-    // Loop guard: if we've already bounced back from a failed callback a
-    // few times in a row, stop redirecting to auth and show a plain error
-    // instead of letting the browser spin forever (ERR_TOO_MANY_REDIRECTS).
+    // if there too many login requests, stop redirecting to auth and show a plain error
     if (session('login_attempts', 0) >= 3) {
         return response()->view('errors.login-failed', [], 503);
     }
@@ -24,9 +21,7 @@ Route::get('/login/retry', function () {
     return redirect('/login');
 })->name('login.retry');
 
-// 2) Jana's page redirects back here with ?token=... after a real login.
-// We verify it's genuine via her own /api/me (never trust a token blindly),
-// store it in our session, then send the user straight to their own page.
+// 2) redirects back with token afterlogin.
 Route::get('/auth/callback', function (Request $request) {
     $token = $request->query('token');
 
@@ -37,17 +32,29 @@ Route::get('/auth/callback', function (Request $request) {
 
     if ($response->failed()) {
         // Count this failure so /login's guard above can stop the loop
-        // after a few tries instead of bouncing forever.
         session(['login_attempts' => session('login_attempts', 0) + 1]);
         return redirect('/login');
     }
 
-    // A real login succeeded — clear any failure count from earlier tries.
+    // A real login succeeded so clear any failure count from earlier tries.
     session()->forget('login_attempts');
+
+    // Company name for the page header /api/placements 
+    $placements = Http::withToken($token)
+        ->acceptJson()
+        ->timeout(30)
+        ->get(config('services.auth_placements.url') . '/api/placements');
+
+    $companies = collect($placements->json('data') ?? $placements->json())
+        ->pluck('company_name')
+        ->unique()
+        ->values();
+
+    $companyName = $companies->count() === 1 ? $companies->first() : null;
 
     session([
         'token' => $token,
-        'user' => $response->json(),
+        'user' => array_merge($response->json(), ['company_name' => $companyName]),
     ]);
 
     return match ($response->json('role')) {
@@ -57,13 +64,7 @@ Route::get('/auth/callback', function (Request $request) {
     };
 });
 
-// 3) Logout. Clearing our own session isn't enough on its own — Jana's
-// login page re-authenticates anyone whose browser still holds her live
-// session cookie, so without this, "logout" looked like it did nothing.
-// Her new GET /sso/logout clears her side too (session + Sanctum tokens),
-// then sends the browser to her real login form. We forward our own
-// callback URL as ?redirect=, so if the person logs back in, Jana sends
-// them straight back into this app with a fresh token.
+// 3) Logout
 Route::get('/logout', function () {
     session()->flush();
 
@@ -92,15 +93,10 @@ Route::get('/', function () {
     };
 });
 
-// Language switcher — from the slides' localization pattern.
+// Language switcher 
 Route::get('/lang/{locale}', function ($locale) {
     abort_unless(in_array($locale, ['en', 'ar']), 400);
     session(['locale' => $locale]);
-
-    // Strip any leftover ?lang= from the page we're bouncing back to.
-    // Without this, if that page was reached via a cross-service link
-    // carrying its own ?lang=, SetLocale would reread that stale value
-    // on this very next request and immediately undo the toggle.
     $previous = url()->previous();
     $parts = parse_url($previous);
     parse_str($parts['query'] ?? '', $query);
@@ -110,13 +106,12 @@ Route::get('/lang/{locale}', function ($locale) {
     return redirect($clean);
 })->name('lang.switch');
 
-// Everything below here requires a real, verified session (see
-// RequireWebSession) — no more dummy placement_id/token query strings.
+// Everything below here requires a real, verified session 
 Route::middleware('web.session')->group(function () {
     Route::get('/attendance/supervisor', [AttendanceController::class, 'supervisorView']);
     Route::get('/attendance/student', [AttendanceController::class, 'studentView']);
 
-    // Supervisor's decision forms (approve / mark absent / edit a previous decision).
+    // Supervisor's decision forms
     Route::post('/attendance/{id}/status', [AttendanceController::class, 'webUpdateStatus']);
 
     // Student's excuse submission form.

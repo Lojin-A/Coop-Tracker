@@ -4,6 +4,10 @@ return [
     'approvals_title' => 'اعتماد الحضور',
     'my_attendance_title' => 'حضوري',
 
+    'role_student' => 'طالب',
+    'role_supervisor' => 'مشرف',
+    'role_coordinator' => 'منسّق',
+
     'tab_pending' => 'قيد الانتظار',
     'tab_approved' => 'معتمد',
     'tab_absent' => 'غائب',

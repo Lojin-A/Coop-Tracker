@@ -4,6 +4,10 @@ return [
     'approvals_title' => 'Attendance approvals',
     'my_attendance_title' => 'My attendance',
 
+    'role_student' => 'Student',
+    'role_supervisor' => 'Supervisor',
+    'role_coordinator' => 'Coordinator',
+
     'tab_pending' => 'Pending',
     'tab_approved' => 'Approved',
     'tab_absent' => 'Absent',

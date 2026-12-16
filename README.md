@@ -54,6 +54,25 @@ All cross-service URLs are read from `.env`, so the same code runs unchanged
 whether every service is on `localhost` or spread across real machines on the
 same network.
 
+## Attendance PWA
+
+A plain HTML/CSS/JavaScript app, no framework and no build step, that lets a
+student check in and out from their phone. It's installable (a browser
+offers "Add to Home Screen"), and works offline
+for the app shell itself.
+
+To run it, serve the folder over HTTP (it won't register its service worker
+if opened directly as a file):
+
+```bash
+cd attendance-pwa
+php -S localhost:8080
+```
+
+Its API base URLs are two plain constants at the top of `js/app.js`
+(`AUTH_BASE`, `API_BASE`), currently pointing at `localhost`. Edit those two
+lines to point at the real Auth and Attendance service addresses when running it across machines.
+
 ## Repository layout
 
 ```
